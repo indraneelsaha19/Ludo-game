@@ -2035,7 +2035,6 @@
 
       selects.forEach((sel, idx) => {
         let role = sel.value;
-        // Convert unjoined remote seats into AI Bots automatically so match can begin
         if (role === 'remote' && !connectedIds.has(idx)) {
           role = 'ai';
         }
@@ -2289,6 +2288,13 @@
       buildBoardDOM();
       applyPreset(4);
     });
+
+    // Register Offline Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
