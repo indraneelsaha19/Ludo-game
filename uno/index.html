@@ -521,4 +521,789 @@
     </div>
 
     <div id="opponentsBar" class="opponents-bar"></div>
-    <div class="status-banner"
+    <div class="status-banner" id="statusBanner">Your turn!</div>
+
+    <div class="table-area">
+      <div class="card back" onclick="handleDrawCard()">
+        <span>UNO</span>
+      </div>
+      <div id="discardPileCard"></div>
+    </div>
+
+    <div style="text-align:center; margin-bottom:10px; font-size:14px;">
+      Active Color: <strong id="activeColorLabel">RED</strong>
+      <span id="activeColorDot" class="active-color-dot"></span>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-secondary" id="drawBtn" onclick="handleDrawCard()">Draw Card</button>
+      <button class="btn btn-uno" id="unoBtn" onclick="callUno()">Call UNO!</button>
+    </div>
+
+    <div class="hand-header">
+      <h3 id="currentPlayerTitle" style="margin:0;">Your Hand</h3>
+      <span id="handCountLabel" style="font-size:13px; color:#aaa;">7 cards</span>
+    </div>
+
+    <div id="playerHand" class="hand-grid"></div>
+  </div>
+
+  <!-- WILD COLOR PICKER MODAL -->
+  <div id="colorModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Choose Active Color</h3>
+      <div class="color-grid">
+        <button class="color-btn" style="background:var(--red);" onclick="selectWildColor('red')">RED</button>
+        <button class="color-btn" style="background:var(--blue);" onclick="selectWildColor('blue')">BLUE</button>
+        <button class="color-btn" style="background:var(--yellow); color:#111;" onclick="selectWildColor('yellow')">YELLOW</button>
+        <button class="color-btn" style="background:var(--green);" onclick="selectWildColor('green')">GREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINNER MODAL -->
+  <div id="winnerModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>🎉 Winner! 🎉</h2>
+      <p id="winnerText" style="font-size:20px; font-weight:700; margin:16px 0;"></p>
+      <button class="btn btn-primary" onclick="resetToSetup()">Back to Menu</button>
+    </div>
+  </div>
+
+  <script>
+    const APP_VERSION = 'v2.4.0';
+    const STORAGE_KEY = 'offline_uno_state_v3';
+    const COLORS = ['red', 'yellow', 'green', 'blue'];
+    const DEFAULT_NAMES = ['Indraneel', 'Priyanka', 'Aayush', 'Anushka'];
+
+    let botTimer = null;
+
+    let net = {
+      mode: 'local',
+      peer: null,
+      connections: [],
+      hostConn: null,
+      roomCode: '',
+      myPlayerIndex: 0
+    };
+
+    let state = {
+      players: [],
+      deck: [],
+      discard: [],
+      currentIndex: 0,
+      direction: 1,
+      activeColor: 'red',
+      hasDrawnThisTurn: false,
+      unoCalled: false,
+      statusNote: '',
+      winner: null
+    };
+
+    function selectMode(mode) {
+      document.getElementById('tabLocal').classList.toggle('active', mode === 'local');
+      document.getElementById('tabMulti').classList.toggle('active', mode === 'multi');
+      document.getElementById('localSetupPanel').style.display = mode === 'local' ? 'block' : 'none';
+      document.getElementById('multiSetupPanel').style.display = mode === 'multi' ? 'block' : 'none';
+    }
+
+    function renderNameInputs() {
+      const count = parseInt(document.getElementById('playerCount').value, 10);
+      const container = document.getElementById('nameInputs');
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const defaultBot = i > 0 ? 'selected' : '';
+        container.innerHTML += `
+          <div class="form-group">
+            <label>Player ${i + 1}</label>
+            <div class="player-row">
+              <input type="text" id="pname_${i}" value="${DEFAULT_NAMES[i]}" maxlength="16" />
+              <select id="ptype_${i}">
+                <option value="human">Human</option>
+                <option value="bot" ${defaultBot}>Bot 🤖</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // --- MULTI-DEVICE PEERJS LOGIC ---
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function hostRoom() {
+      if (typeof Peer === 'undefined') {
+        document.getElementById('multiStatus').textContent = 'Internet/Wi-Fi required to connect multi-device rooms.';
+        return;
+      }
+      const myName = document.getElementById('myDeviceName').value.trim() || 'Indraneel';
+      const code = generateRoomCode();
+      net.mode = 'host';
+      net.roomCode = code;
+      net.myPlayerIndex = 0;
+      net.connections = [];
+      state.players = [{ name: myName, hand: [], peerId: 'host', isBot: false }];
+
+      document.getElementById('multiStatus').textContent = 'Creating room...';
+      net.peer = new Peer('uno-room-' + code);
+
+      net.peer.on('open', () => {
+        document.getElementById('multiStatus').textContent = '';
+        document.getElementById('displayRoomCode').textContent = code;
+        document.getElementById('hostStartBtn').style.display = 'block';
+        document.getElementById('guestWaitText').style.display = 'none';
+        updateLobbyUI();
+        switchScreen('lobbyScreen');
+      });
+
+      net.peer.on('connection', conn => {
+        if (state.players.length >= 4) {
+          conn.close();
+          return;
+        }
+        net.connections.push(conn);
+        conn.on('data', data => handleHostMessage(conn, data));
+        conn.on('close', () => {
+          state.players = state.players.filter(p => p.peerId !== conn.peer);
+          broadcastLobby();
+        });
+      });
+
+      net.peer.on('error', err => {
+        document.getElementById('multiStatus').textContent = 'Connection error: ' + err.type;
+      });
+    }
+
+    function joinRoom() {
+      if (typeof Peer === 'undefined') {
+        document.getElementById('multiStatus').textContent = 'Internet/Wi-Fi required to connect multi-device rooms.';
+        return;
+      }
+      const myName = document.getElementById('myDeviceName').value.trim() || 'Guest';
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (code.length !== 4) {
+        document.getElementById('multiStatus').textContent = 'Enter a 4-letter room code.';
+        return;
+      }
+
+      net.mode = 'guest';
+      net.roomCode = code;
+      document.getElementById('multiStatus').textContent = 'Joining room ' + code + '...';
+
+      net.peer = new Peer();
+      net.peer.on('open', () => {
+        const conn = net.peer.connect('uno-room-' + code);
+        net.hostConn = conn;
+
+        conn.on('open', () => {
+          document.getElementById('multiStatus').textContent = '';
+          conn.send({ type: 'JOIN', name: myName });
+          document.getElementById('displayRoomCode').textContent = code;
+          document.getElementById('hostStartBtn').style.display = 'none';
+          document.getElementById('guestWaitText').style.display = 'block';
+          switchScreen('lobbyScreen');
+        });
+
+        conn.on('data', data => handleGuestMessage(data));
+        conn.on('close', () => {
+          alert('Host closed the room.');
+          leaveMultiRoom();
+        });
+      });
+
+      net.peer.on('error', () => {
+        document.getElementById('multiStatus').textContent = 'Room not found or offline.';
+      });
+    }
+
+    function handleHostMessage(conn, msg) {
+      if (msg.type === 'JOIN') {
+        state.players.push({ name: msg.name, hand: [], peerId: conn.peer, isBot: false });
+        broadcastLobby();
+      } else if (msg.type === 'ACTION') {
+        const pIdx = state.players.findIndex(p => p.peerId === conn.peer);
+        if (pIdx !== state.currentIndex) return;
+        if (msg.action === 'DRAW') executeDraw(pIdx);
+        if (msg.action === 'UNO') executeCallUno(pIdx);
+        if (msg.action === 'PLAY') executePlayCard(pIdx, msg.cardIndex, msg.chosenColor);
+      }
+    }
+
+    function handleGuestMessage(msg) {
+      if (msg.type === 'LOBBY') {
+        state.players = msg.players;
+        net.myPlayerIndex = state.players.findIndex(p => p.peerId === net.peer.id);
+        updateLobbyUI();
+      } else if (msg.type === 'STATE') {
+        state = msg.state;
+        if (state.winner) {
+          document.getElementById('winnerText').textContent = `${state.winner} wins the game!`;
+          document.getElementById('winnerModal').classList.add('active');
+        } else {
+          renderGame();
+          switchScreen('gameScreen');
+        }
+      }
+    }
+
+    function broadcastLobby() {
+      updateLobbyUI();
+      net.connections.forEach(c => c.send({ type: 'LOBBY', players: state.players }));
+    }
+
+    function broadcastState() {
+      renderGame();
+      net.connections.forEach(c => c.send({ type: 'STATE', state }));
+    }
+
+    function updateLobbyUI() {
+      const list = document.getElementById('lobbyPlayerList');
+      list.innerHTML = state.players.map((p, idx) =>
+        `<li><span>${p.name}</span><span>${idx === 0 ? 'Host' : 'Ready'}</span></li>`
+      ).join('');
+    }
+
+    function leaveMultiRoom() {
+      if (net.peer) net.peer.destroy();
+      net.mode = 'local';
+      net.connections = [];
+      net.hostConn = null;
+      switchScreen('setupScreen');
+    }
+
+    function startMultiGame() {
+      if (state.players.length < 2) {
+        alert('Need at least 2 players to start.');
+        return;
+      }
+      initDeckAndDeal();
+      broadcastState();
+      switchScreen('gameScreen');
+    }
+
+    // --- CORE GAME ENGINE ---
+    function buildDeck() {
+      const deck = [];
+      for (const color of COLORS) {
+        deck.push({ color, value: '0' });
+        for (let n = 1; n <= 9; n++) {
+          deck.push({ color, value: String(n) });
+          deck.push({ color, value: String(n) });
+        }
+        for (const action of ['Skip', 'Reverse', '+2']) {
+          deck.push({ color, value: action });
+          deck.push({ color, value: action });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        deck.push({ color: 'wild', value: 'Wild' });
+        deck.push({ color: 'wild', value: '+4' });
+      }
+      return shuffle(deck);
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function drawFromDeck(count) {
+      const drawn = [];
+      for (let i = 0; i < count; i++) {
+        if (state.deck.length === 0) {
+          if (state.discard.length <= 1) break;
+          const top = state.discard.pop();
+          state.deck = shuffle(state.discard);
+          state.discard = [top];
+        }
+        drawn.push(state.deck.pop());
+      }
+      return drawn;
+    }
+
+    function initDeckAndDeal() {
+      state.deck = buildDeck();
+      state.discard = [];
+      state.currentIndex = 0;
+      state.direction = 1;
+      state.hasDrawnThisTurn = false;
+      state.unoCalled = false;
+      state.statusNote = `${state.players[0].name}'s turn!`;
+      state.winner = null;
+
+      for (const p of state.players) {
+        p.hand = drawFromDeck(7);
+      }
+
+      let firstCard = drawFromDeck(1)[0];
+      while (firstCard.color === 'wild') {
+        state.deck.unshift(firstCard);
+        state.deck = shuffle(state.deck);
+        firstCard = drawFromDeck(1)[0];
+      }
+      state.discard.push(firstCard);
+      state.activeColor = firstCard.color;
+    }
+
+    function startLocalGame() {
+      net.mode = 'local';
+      const count = parseInt(document.getElementById('playerCount').value, 10);
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        const val = document.getElementById(`pname_${i}`).value.trim();
+        const isBot = document.getElementById(`ptype_${i}`).value === 'bot';
+        players.push({ name: val || DEFAULT_NAMES[i], hand: [], isBot });
+      }
+      state.players = players;
+      initDeckAndDeal();
+      saveState();
+      routeNextTurn();
+    }
+
+    function saveState() {
+      if (net.mode === 'local') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    }
+
+    function resumeSavedGame() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        net.mode = 'local';
+        state = JSON.parse(saved);
+        routeNextTurn();
+      }
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function countHumanPlayers() {
+      return state.players.filter(p => !p.isBot).length;
+    }
+
+    function getPrimaryHumanIndex() {
+      const idx = state.players.findIndex(p => !p.isBot);
+      return idx >= 0 ? idx : 0;
+    }
+
+    function routeNextTurn() {
+      clearTimeout(botTimer);
+      const current = state.players[state.currentIndex];
+
+      if (current.isBot) {
+        renderGame();
+        switchScreen('gameScreen');
+        botTimer = setTimeout(() => runBotTurn(state.currentIndex), 1100);
+        return;
+      }
+
+      if (countHumanPlayers() <= 1) {
+        renderGame();
+        switchScreen('gameScreen');
+      } else {
+        showHandoff();
+      }
+    }
+
+    function showHandoff() {
+      const current = state.players[state.currentIndex];
+      document.getElementById('handoffPlayerName').textContent = current.name;
+      document.getElementById('handoffNote').textContent = state.statusNote || '';
+      switchScreen('handoffScreen');
+    }
+
+    function revealTurn() {
+      renderGame();
+      switchScreen('gameScreen');
+    }
+
+    // --- OFFLINE BOT AI ---
+    function chooseBestBotColor(hand) {
+      const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+      for (const c of hand) {
+        if (counts[c.color] !== undefined) counts[c.color]++;
+      }
+      return COLORS.reduce((best, col) => counts[col] > counts[best] ? col : best, 'red');
+    }
+
+    function pickBotCardIndex(hand) {
+      const playableIndices = [];
+      for (let i = 0; i < hand.length; i++) {
+        if (isCardPlayable(hand[i])) playableIndices.push(i);
+      }
+      if (playableIndices.length === 0) return -1;
+
+      const nextOpponent = state.players[getNextIndex(1)];
+      const opponentLow = nextOpponent && nextOpponent.hand.length <= 2;
+
+      playableIndices.sort((a, b) => {
+        const ca = hand[a];
+        const cb = hand[b];
+        const score = c => {
+          if (opponentLow && (c.value === '+4' || c.value === '+2' || c.value === 'Skip' || c.value === 'Reverse')) return 100;
+          if (c.color !== 'wild' && (c.value === '+2' || c.value === 'Skip' || c.value === 'Reverse')) return 60;
+          if (c.color !== 'wild') return 50;
+          if (c.value === 'Wild') return 20;
+          return 10;
+        };
+        return score(cb) - score(ca);
+      });
+
+      return playableIndices[0];
+    }
+
+    function runBotTurn(botIdx) {
+      if (state.winner || state.currentIndex !== botIdx) return;
+      const bot = state.players[botIdx];
+      if (!bot || !bot.isBot) return;
+
+      let chosenIdx = pickBotCardIndex(bot.hand);
+
+      if (chosenIdx === -1) {
+        const drawn = drawFromDeck(1);
+        if (drawn.length > 0) {
+          bot.hand.push(drawn[0]);
+          chosenIdx = pickBotCardIndex(bot.hand);
+        }
+        if (chosenIdx === -1) {
+          advanceTurn(1, `🤖 ${bot.name} drew a card and passed.`);
+          return;
+        }
+      }
+
+      if (bot.hand.length === 2) {
+        state.unoCalled = true;
+      }
+
+      const card = bot.hand[chosenIdx];
+      const chosenColor = card.color === 'wild' ? chooseBestBotColor(bot.hand) : null;
+      executePlayCard(botIdx, chosenIdx, chosenColor);
+    }
+
+    function isCardPlayable(card) {
+      const top = state.discard[state.discard.length - 1];
+      if (card.color === 'wild') return true;
+      if (card.color === state.activeColor) return true;
+      if (card.value === top.value) return true;
+      return false;
+    }
+
+    function formatSymbol(val) {
+      if (val === 'Skip') return '⊘';
+      if (val === 'Reverse') return '⇄';
+      if (val === 'Wild') return '★';
+      return val;
+    }
+
+    function createCardHTML(card, playable = false, index = -1) {
+      const sym = formatSymbol(card.value);
+      const clickAttr = playable ? `onclick="onCardClick(${index})"` : '';
+      return `
+        <div class="card ${card.color} ${playable ? 'playable' : ''}" ${clickAttr}>
+          <div class="corner-top">${card.value}</div>
+          <div class="center-val">${sym}</div>
+          <div class="corner-bot">${card.value}</div>
+        </div>
+      `;
+    }
+
+    function getViewingPlayerIndex() {
+      if (net.mode !== 'local') return net.myPlayerIndex;
+      const current = state.players[state.currentIndex];
+      if (current && current.isBot) {
+        return getPrimaryHumanIndex();
+      }
+      return state.currentIndex;
+    }
+
+    function isMyTurn() {
+      if (net.mode !== 'local') return state.currentIndex === net.myPlayerIndex;
+      const current = state.players[state.currentIndex];
+      return current && !current.isBot;
+    }
+
+    function renderGame() {
+      const viewIdx = getViewingPlayerIndex();
+      const viewingPlayer = state.players[viewIdx];
+      const activePlayer = state.players[state.currentIndex];
+      const topCard = state.discard[state.discard.length - 1];
+      const myTurn = isMyTurn();
+
+      document.getElementById('directionDisplay').textContent =
+        state.direction === 1 ? 'Direction: ↻ CW' : 'Direction: ↺ CCW';
+
+      const oppBar = document.getElementById('opponentsBar');
+      oppBar.innerHTML = state.players.map((p, idx) => `
+        <div class="opponent-pill ${idx === state.currentIndex ? 'current' : ''}">
+          <div>${p.isBot ? '🤖 ' : ''}${p.name}</div>
+          <span class="count">${p.hand.length}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('statusBanner').textContent = activePlayer.isBot
+        ? `🤖 ${activePlayer.name} is thinking...`
+        : (myTurn ? (state.statusNote || 'Your turn!') : `Waiting for ${activePlayer.name}...`);
+
+      document.getElementById('discardPileCard').innerHTML = createCardHTML(topCard, false);
+
+      const colorLabel = document.getElementById('activeColorLabel');
+      const colorDot = document.getElementById('activeColorDot');
+      colorLabel.textContent = state.activeColor.toUpperCase();
+      colorDot.style.background = `var(--${state.activeColor})`;
+
+      const unoBtn = document.getElementById('unoBtn');
+      unoBtn.classList.toggle('called', state.unoCalled && myTurn);
+      unoBtn.textContent = (state.unoCalled && myTurn) ? 'UNO Called ✓' : 'Call UNO!';
+
+      const drawBtn = document.getElementById('drawBtn');
+      drawBtn.textContent = (state.hasDrawnThisTurn && myTurn) ? 'Pass Turn' : 'Draw Card';
+
+      document.getElementById('currentPlayerTitle').textContent = `${viewingPlayer.name}'s Hand`;
+      document.getElementById('handCountLabel').textContent = `${viewingPlayer.hand.length} card${viewingPlayer.hand.length === 1 ? '' : 's'}`;
+
+      const handContainer = document.getElementById('playerHand');
+      handContainer.innerHTML = viewingPlayer.hand.map((card, i) =>
+        createCardHTML(card, myTurn && isCardPlayable(card), i)
+      ).join('');
+    }
+
+    // --- USER INPUT HANDLERS ---
+    function callUno() {
+      if (!isMyTurn()) return;
+      if (net.mode === 'guest') {
+        net.hostConn.send({ type: 'ACTION', action: 'UNO' });
+      } else {
+        executeCallUno(state.currentIndex);
+      }
+    }
+
+    function handleDrawCard() {
+      if (!isMyTurn()) return;
+      if (net.mode === 'guest') {
+        net.hostConn.send({ type: 'ACTION', action: 'DRAW' });
+      } else {
+        executeDraw(state.currentIndex);
+      }
+    }
+
+    let pendingWildIndex = null;
+
+    function onCardClick(index) {
+      if (!isMyTurn()) return;
+      const viewIdx = getViewingPlayerIndex();
+      const card = state.players[viewIdx].hand[index];
+      if (!isCardPlayable(card)) return;
+
+      if (card.color === 'wild') {
+        pendingWildIndex = index;
+        document.getElementById('colorModal').classList.add('active');
+        return;
+      }
+
+      if (net.mode === 'guest') {
+        net.hostConn.send({ type: 'ACTION', action: 'PLAY', cardIndex: index });
+      } else {
+        executePlayCard(state.currentIndex, index, null);
+      }
+    }
+
+    function selectWildColor(chosenColor) {
+      document.getElementById('colorModal').classList.remove('active');
+      if (pendingWildIndex === null) return;
+      const idx = pendingWildIndex;
+      pendingWildIndex = null;
+
+      if (net.mode === 'guest') {
+        net.hostConn.send({ type: 'ACTION', action: 'PLAY', cardIndex: idx, chosenColor });
+      } else {
+        executePlayCard(state.currentIndex, idx, chosenColor);
+      }
+    }
+
+    // --- AUTHORITATIVE STATE TRANSITIONS ---
+    function executeCallUno(pIdx) {
+      const player = state.players[pIdx];
+      if (player.hand.length <= 2) {
+        state.unoCalled = true;
+        state.statusNote = `${player.name} called UNO!`;
+        syncAfterMove(false);
+      } else {
+        state.statusNote = 'Can only call UNO when down to 1 or 2 cards left!';
+        syncAfterMove(false);
+      }
+    }
+
+    function executeDraw(pIdx) {
+      const player = state.players[pIdx];
+      if (!state.hasDrawnThisTurn) {
+        const drawn = drawFromDeck(1);
+        if (drawn.length > 0) {
+          player.hand.push(drawn[0]);
+          state.hasDrawnThisTurn = true;
+          state.unoCalled = false;
+          state.statusNote = `${player.name} drew a card.`;
+          syncAfterMove(false);
+        }
+      } else {
+        advanceTurn(1, `${player.name} drew and passed.`);
+      }
+    }
+
+    function executePlayCard(pIdx, cardIndex, chosenColor) {
+      const player = state.players[pIdx];
+      const card = player.hand[cardIndex];
+      if (!card || !isCardPlayable(card)) return;
+
+      player.hand.splice(cardIndex, 1);
+      state.discard.push(card);
+
+      let penaltyNote = '';
+      if (player.hand.length === 1 && !state.unoCalled) {
+        player.hand.push(...drawFromDeck(2));
+        penaltyNote = ` (${player.name} forgot UNO: +2!)`;
+      }
+
+      if (player.hand.length === 0) {
+        clearTimeout(botTimer);
+        state.winner = player.name;
+        localStorage.removeItem(STORAGE_KEY);
+        if (net.mode === 'host') broadcastState();
+        document.getElementById('winnerText').textContent = `${player.isBot ? '🤖 ' : ''}${player.name} wins the game!`;
+        document.getElementById('winnerModal').classList.add('active');
+        return;
+      }
+
+      state.activeColor = card.color === 'wild' ? (chosenColor || 'red') : card.color;
+      resolveCardEffect(card.value, penaltyNote);
+    }
+
+    function getNextIndex(steps = 1) {
+      const total = state.players.length;
+      return (state.currentIndex + steps * state.direction + total * 10) % total;
+    }
+
+    function resolveCardEffect(value, penaltyNote) {
+      const current = state.players[state.currentIndex];
+      const prefix = current.isBot ? '🤖 ' : '';
+      const total = state.players.length;
+
+      if (value === 'Reverse') {
+        if (total === 2) {
+          advanceTurn(2, `${prefix}${current.name} played Reverse (acts as Skip)!${penaltyNote}`);
+        } else {
+          state.direction *= -1;
+          advanceTurn(1, `${prefix}${current.name} reversed direction!${penaltyNote}`);
+        }
+      } else if (value === 'Skip') {
+        const skipped = state.players[getNextIndex(1)].name;
+        advanceTurn(2, `${prefix}${current.name} skipped ${skipped}!${penaltyNote}`);
+      } else if (value === '+2') {
+        const target = state.players[getNextIndex(1)];
+        target.hand.push(...drawFromDeck(2));
+        advanceTurn(2, `${prefix}${current.name} hit ${target.name} with +2!${penaltyNote}`);
+      } else if (value === '+4') {
+        const target = state.players[getNextIndex(1)];
+        target.hand.push(...drawFromDeck(4));
+        advanceTurn(2, `${prefix}${current.name} hit ${target.name} with +4 (${state.activeColor.toUpperCase()})!${penaltyNote}`);
+      } else {
+        advanceTurn(1, `${prefix}${current.name} played ${state.activeColor.toUpperCase()} ${value}.${penaltyNote}`);
+      }
+    }
+
+    function advanceTurn(steps, note) {
+      state.currentIndex = getNextIndex(steps);
+      state.hasDrawnThisTurn = false;
+      state.unoCalled = false;
+      state.statusNote = note;
+      syncAfterMove(true);
+    }
+
+    function syncAfterMove(turnChanged) {
+      if (net.mode === 'local') {
+        saveState();
+        if (turnChanged) routeNextTurn();
+        else renderGame();
+      } else if (net.mode === 'host') {
+        broadcastState();
+      }
+    }
+
+    function confirmEndGame() {
+      if (confirm('End the current game and return to menu?')) {
+        resetToSetup();
+      }
+    }
+
+    function resetToSetup() {
+      clearTimeout(botTimer);
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('winnerModal').classList.remove('active');
+      if (net.mode !== 'local') {
+        leaveMultiRoom();
+      } else {
+        checkSavedGame();
+        switchScreen('setupScreen');
+      }
+    }
+
+    function checkSavedGame() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      document.getElementById('resumeBtn').style.display = saved ? 'block' : 'none';
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed:', err));
+      });
+    }
+
+    async function checkForUpdates(e) {
+      e.preventDefault();
+      const btn = document.getElementById('updateBtn');
+      const originalText = btn.textContent;
+      btn.textContent = 'Checking for updates...';
+      btn.disabled = true;
+
+      try {
+        // 1. Force-delete all cached files so GitHub Pages is fetched fresh
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+
+        // 2. Unregister and update service worker
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            await reg.update();
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+          }
+        }
+
+        // 3. Reload cleanly from network
+        window.location.reload(true);
+      } catch (err) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+        alert('Offline mode active — connect to Wi-Fi or cellular data to update.');
+      }
+    }
+
+    renderNameInputs();
+    checkSavedGame();
+  </script>
+</body>
+</html>
