@@ -1,4 +1,4 @@
-const CACHE_NAME = 'classic-ludo-offline-v3';
+const CACHE_NAME = 'classic-ludo-offline-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
