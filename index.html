@@ -522,33 +522,45 @@
             </span>
           </div>
 
-          <!-- Zero-Internet Hotspot Direct WebRTC Toggle -->
+          <!-- Zero-Internet Hotspot Multi-Friend Direct WebRTC Toggle -->
           <div class="pt-2 border-t border-slate-700/80">
             <button type="button" id="toggleDirectHostBtn" class="min-h-[44px] w-full flex items-center justify-between text-left text-xs font-bold text-emerald-300 hover:text-emerald-200">
-              <span>📶 Zero-Internet Hotspot Direct Link (Copy/Paste)</span>
+              <span>📶 Zero-Internet Hotspot Direct Link (Up to 3 Friends)</span>
               <span id="directHostArrow">▾</span>
             </button>
             <div id="directHostBox" class="hidden mt-2 space-y-2.5 text-xs">
-              <p class="text-[11px] text-slate-400">For two devices on the same offline Personal Hotspot without internet:</p>
+              <p class="text-[11px] text-slate-400">Connect all devices to your Personal Hotspot (internet not needed), then pair each friend one by one:</p>
+
+              <!-- Seat Selector for Multi-Peer Hotspot Pairing -->
+              <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-2 rounded-xl border border-slate-700">
+                <label for="directTargetSeat" class="text-[11px] font-bold text-slate-300">Pairing Friend Seat:</label>
+                <select id="directTargetSeat" class="min-h-[40px] bg-slate-950 border border-slate-600 text-white text-xs font-bold rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500">
+                  <option value="1">🟢 Green (Friend 1)</option>
+                  <option value="2">🟡 Yellow (Friend 2)</option>
+                  <option value="3">🔵 Blue (Friend 3)</option>
+                </select>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="genDirectOfferBtn" class="min-h-[48px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
                   1. Create Invite Code
                 </button>
                 <button type="button" id="copyDirectOfferBtn" class="hidden min-h-[48px] py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">
-                  📋 Copy Code
+                  📋 Copy Invite
                 </button>
               </div>
-              <textarea id="directOfferOutput" rows="3" readonly placeholder="Invite code will appear here..." class="hidden w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"></textarea>
+              <textarea id="directOfferOutput" rows="2" readonly placeholder="Invite code will appear here..." class="hidden w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"></textarea>
+
               <div id="directAnswerAcceptRow" class="hidden space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-[11px] font-semibold text-slate-300">2. Friend's Reply Code:</label>
-                  <button type="button" id="pasteDirectAnswerBtn" class="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">
-                    📥 Paste from Clipboard
+                  <button type="button" id="pasteDirectAnswerBtn" class="min-h-[40px] px-3 py-1 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs">
+                    📥 Paste Reply
                   </button>
                 </div>
-                <textarea id="directAnswerInput" rows="3" placeholder="Tap 'Paste from Clipboard' or tap here to paste..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"></textarea>
+                <textarea id="directAnswerInput" rows="2" placeholder="Tap 'Paste Reply' or paste friend's reply code..." class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"></textarea>
                 <button type="button" id="acceptDirectAnswerBtn" class="min-h-[48px] w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm">
-                  3. Pair Friend Now
+                  3. Pair This Friend Now
                 </button>
               </div>
             </div>
@@ -788,35 +800,21 @@
     // 2. BOARD COORDINATES & TRACK CONSTANTS (15x15 Grid)
     // ============================================================================
     const MAIN_TRACK = [
-      // Red arm top row (moving right)
       [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
-      // Green arm left col (moving up)
       [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
-      // Top turn
       [0, 7],
-      // Green arm right col (moving down)
       [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
-      // Yellow arm top row (moving right)
       [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
-      // Right turn
       [7, 14],
-      // Yellow arm bottom row (moving left)
       [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
-      // Blue arm right col (moving down)
       [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
-      // Bottom turn
       [14, 7],
-      // Blue arm left col (moving up)
       [14, 6], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
-      // Red arm bottom row (moving left)
       [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
-      // Left turn
       [7, 0],
-      // Entry tile before Red start
       [6, 0]
     ];
 
-    // 8 Safe Zones: 4 colored start tiles (0, 13, 26, 39) + 4 star tiles (8, 21, 34, 47)
     const STAR_ONLY_INDICES = [8, 21, 34, 47];
     const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
@@ -873,7 +871,7 @@
     };
 
     // ============================================================================
-    // 3. GAME STATE & NETWORKING STATE
+    // 3. GAME STATE & MULTI-PEER NETWORKING STATE
     // ============================================================================
     const state = {
       players: [],
@@ -892,10 +890,11 @@
       myPlayerId: 0,
       peer: null,
       roomCode: '',
-      connections: [],
+      connections: [],      // Active connections: { conn, dc, playerId, type }
       hostConn: null,
-      manualPC: null,
-      manualDC: null
+      manualSessions: {},   // Per-seat Host RTCPeerConnections: { 1: { pc, dc }, 2: { pc, dc }, 3: { pc, dc } }
+      manualClientPC: null, // Client RTCPeerConnection
+      manualDC: null        // Client RTCDataChannel
     };
 
     function isLocalControlledPlayer(player) {
@@ -1571,7 +1570,7 @@
     }
 
     // ============================================================================
-    // 9. SERVERLESS MULTIPLAYER ENGINE (PeerJS + Direct Hotspot WebRTC)
+    // 9. SERVERLESS MULTIPLAYER ENGINE (PeerJS + Multi-Seat Hotspot WebRTC)
     // ============================================================================
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1585,9 +1584,13 @@
         try { net.peer.destroy(); } catch (e) {}
         net.peer = null;
       }
-      if (net.manualPC) {
-        try { net.manualPC.close(); } catch (e) {}
-        net.manualPC = null;
+      Object.values(net.manualSessions).forEach(session => {
+        try { if (session.pc) session.pc.close(); } catch (e) {}
+      });
+      net.manualSessions = {};
+      if (net.manualClientPC) {
+        try { net.manualClientPC.close(); } catch (e) {}
+        net.manualClientPC = null;
         net.manualDC = null;
       }
       net.connections = [];
@@ -1679,7 +1682,7 @@
         });
 
         peer.on('error', () => {
-          statusEl.textContent = 'No Internet (Use Direct Link)';
+          statusEl.textContent = 'Offline (Use Direct Link)';
           statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300';
         });
       } catch (err) {
@@ -1687,24 +1690,28 @@
       }
     }
 
-    function assignClientSeat(connWrapper) {
+    function assignClientSeat(connWrapper, preferredId = null) {
       const selects = document.querySelectorAll('.slot-select');
       const takenIds = new Set(net.connections.map(c => c.playerId));
       let assignedId = null;
 
-      for (let id = 1; id <= 3; id++) {
-        if (selects[id].value === 'remote' && !takenIds.has(id)) {
-          assignedId = id;
-          break;
-        }
-      }
-
-      if (assignedId === null) {
+      if (preferredId !== null && !takenIds.has(preferredId)) {
+        assignedId = preferredId;
+        selects[assignedId].value = 'remote';
+      } else {
         for (let id = 1; id <= 3; id++) {
-          if (!takenIds.has(id)) {
-            selects[id].value = 'remote';
+          if (selects[id].value === 'remote' && !takenIds.has(id)) {
             assignedId = id;
             break;
+          }
+        }
+        if (assignedId === null) {
+          for (let id = 1; id <= 3; id++) {
+            if (!takenIds.has(id)) {
+              selects[id].value = 'remote';
+              assignedId = id;
+              break;
+            }
           }
         }
       }
@@ -1881,13 +1888,16 @@
       }
     }
 
-    async function createManualDirectOffer() {
+    // Per-seat Direct WebRTC Offer/Answer so up to 3 friends can pair sequentially over Hotspot
+    async function createManualDirectOfferForSeat(seatId) {
+      if (net.manualSessions[seatId]?.pc) {
+        try { net.manualSessions[seatId].pc.close(); } catch (e) {}
+      }
       const pc = new RTCPeerConnection({ iceServers: [] });
-      net.manualPC = pc;
       const dc = pc.createDataChannel('ludo');
-      net.manualDC = dc;
+      net.manualSessions[seatId] = { pc, dc };
 
-      dc.onopen = () => assignClientSeat({ dc, type: 'manual' });
+      dc.onopen = () => assignClientSeat({ dc, type: 'manual' }, seatId);
       dc.onmessage = e => handleHostIncomingData(e.data);
       dc.onclose = () => handleClientDisconnect(dc);
 
@@ -1905,17 +1915,18 @@
       return btoa(JSON.stringify(pc.localDescription));
     }
 
-    async function acceptManualDirectAnswer(encodedAnswer) {
-      if (!net.manualPC) return;
+    async function acceptManualDirectAnswerForSeat(seatId, encodedAnswer) {
+      const session = net.manualSessions[seatId];
+      if (!session || !session.pc) return;
       const desc = JSON.parse(atob(encodedAnswer.trim()));
-      await net.manualPC.setRemoteDescription(new RTCSessionDescription(desc));
+      await session.pc.setRemoteDescription(new RTCSessionDescription(desc));
     }
 
     async function joinWithManualDirectOffer(encodedOffer) {
       cleanupNetworking();
       net.mode = 'client';
       const pc = new RTCPeerConnection({ iceServers: [] });
-      net.manualPC = pc;
+      net.manualClientPC = pc;
 
       pc.ondatachannel = event => {
         const dc = event.channel;
@@ -2167,10 +2178,21 @@
       document.getElementById('directHostBox').classList.toggle('hidden');
     });
 
+    document.getElementById('directTargetSeat').addEventListener('change', () => {
+      document.getElementById('directOfferOutput').value = '';
+      document.getElementById('directOfferOutput').classList.add('hidden');
+      document.getElementById('copyDirectOfferBtn').classList.add('hidden');
+      document.getElementById('directAnswerInput').value = '';
+      document.getElementById('directAnswerAcceptRow').classList.add('hidden');
+      document.getElementById('genDirectOfferBtn').textContent = '1. Create Invite Code';
+      document.getElementById('acceptDirectAnswerBtn').textContent = '3. Pair This Friend Now';
+    });
+
     document.getElementById('genDirectOfferBtn').addEventListener('click', async () => {
+      const seatId = Number(document.getElementById('directTargetSeat').value);
       const btn = document.getElementById('genDirectOfferBtn');
       btn.textContent = 'Generating...';
-      const code = await createManualDirectOffer();
+      const code = await createManualDirectOfferForSeat(seatId);
       const out = document.getElementById('directOfferOutput');
       out.value = code;
       out.classList.remove('hidden');
@@ -2181,22 +2203,31 @@
 
     document.getElementById('copyDirectOfferBtn').addEventListener('click', () => {
       const out = document.getElementById('directOfferOutput');
-      copyTextReliable(out.value, document.getElementById('copyDirectOfferBtn'), '📋 Copy Code');
+      copyTextReliable(out.value, document.getElementById('copyDirectOfferBtn'), '📋 Copy Invite');
     });
 
     document.getElementById('pasteDirectAnswerBtn').addEventListener('click', () => {
       pasteIntoTextarea(
         document.getElementById('directAnswerInput'),
         document.getElementById('pasteDirectAnswerBtn'),
-        '📥 Paste from Clipboard'
+        '📥 Paste Reply'
       );
     });
 
     document.getElementById('acceptDirectAnswerBtn').addEventListener('click', async () => {
+      const seatId = Number(document.getElementById('directTargetSeat').value);
       const ans = document.getElementById('directAnswerInput').value;
       if (!ans.trim()) return;
-      await acceptManualDirectAnswer(ans);
+      await acceptManualDirectAnswerForSeat(seatId, ans);
       document.getElementById('acceptDirectAnswerBtn').textContent = '✅ Paired!';
+
+      // Auto-advance seat selector to next unpaired friend seat
+      const nextSeat = seatId < 3 ? seatId + 1 : 1;
+      setTimeout(() => {
+        const seatSel = document.getElementById('directTargetSeat');
+        seatSel.value = String(nextSeat);
+        seatSel.dispatchEvent(new Event('change'));
+      }, 900);
     });
 
     document.getElementById('connectPeerBtn').addEventListener('click', () => {
