@@ -446,7 +446,7 @@
     <div id="multiSetupPanel" class="setup-box" style="display:none;">
       <div class="form-group">
         <label for="myDeviceName">Your Name</label>
-        <input type="text" id="myDeviceName" value="Player 1" maxlength="16" />
+        <input type="text" id="myDeviceName" value="Indraneel" maxlength="16" />
       </div>
 
       <button class="btn btn-primary" onclick="hostRoom()">Host New Room</button>
@@ -461,7 +461,7 @@
     </div>
 
     <div class="version-footer">
-      <span id="appVersion">v2.0.0</span> •
+      <span id="appVersion">v2.2.0</span> •
       <a href="#" style="color:#aaa;" onclick="checkForUpdates(event)">Check for Updates</a>
     </div>
   </div>
@@ -484,7 +484,7 @@
   <div id="handoffScreen" class="screen">
     <div class="handoff-center">
       <p style="color:#aaa; font-size:16px;">Pass the device to</p>
-      <div id="handoffPlayerName" class="player-badge">Player 1</div>
+      <div id="handoffPlayerName" class="player-badge">Indraneel</div>
       <p id="handoffNote" style="color:#ffd54f; font-size:14px; max-width:300px; min-height:20px;"></p>
       <button class="btn btn-primary" style="max-width:260px; margin-top:24px;" onclick="revealTurn()">Show My Cards</button>
     </div>
@@ -548,9 +548,10 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.0.0';
+    const APP_VERSION = 'v2.2.0';
     const STORAGE_KEY = 'offline_uno_state_v2';
     const COLORS = ['red', 'yellow', 'green', 'blue'];
+    const DEFAULT_NAMES = ['Indraneel', 'Priyanka', 'Aayush', 'Anushka'];
 
     // Networking state for Multi-Device Mode
     let net = {
@@ -585,13 +586,12 @@
     function renderNameInputs() {
       const count = parseInt(document.getElementById('playerCount').value, 10);
       const container = document.getElementById('nameInputs');
-      const defaults = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
       container.innerHTML = '';
       for (let i = 0; i < count; i++) {
         container.innerHTML += `
           <div class="form-group">
             <label>Player ${i + 1} Name</label>
-            <input type="text" id="pname_${i}" value="${defaults[i]}" maxlength="16" />
+            <input type="text" id="pname_${i}" value="${DEFAULT_NAMES[i]}" maxlength="16" />
           </div>
         `;
       }
@@ -610,7 +610,7 @@
         document.getElementById('multiStatus').textContent = 'Internet/Wi-Fi required to connect multi-device rooms.';
         return;
       }
-      const myName = document.getElementById('myDeviceName').value.trim() || 'Host';
+      const myName = document.getElementById('myDeviceName').value.trim() || 'Indraneel';
       const code = generateRoomCode();
       net.mode = 'host';
       net.roomCode = code;
@@ -828,7 +828,7 @@
       const players = [];
       for (let i = 0; i < count; i++) {
         const val = document.getElementById(`pname_${i}`).value.trim();
-        players.push({ name: val || `Player ${i + 1}`, hand: [] });
+        players.push({ name: val || DEFAULT_NAMES[i], hand: [] });
       }
       state.players = players;
       initDeckAndDeal();
@@ -1009,7 +1009,7 @@
         state.statusNote = `${player.name} called UNO!`;
         syncAfterMove(false);
       } else {
-        state.statusNote = 'Can only call UNO with 1 or 2 cards left!';
+        state.statusNote = 'Can only call UNO when down to 1 or 2 cards left!';
         syncAfterMove(false);
       }
     }
