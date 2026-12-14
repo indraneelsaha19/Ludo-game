@@ -164,6 +164,23 @@
       margin-top: 0;
     }
 
+    .btn-update {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .btn-update:active {
+      transform: scale(0.98);
+    }
+
     .room-code-box {
       font-size: 32px;
       font-weight: 900;
@@ -417,7 +434,7 @@
     .version-footer {
       text-align: center;
       font-size: 12px;
-      color: #777;
+      color: #888;
       margin-top: auto;
       padding-top: 12px;
     }
@@ -467,8 +484,8 @@
     </div>
 
     <div class="version-footer">
-      <span id="appVersion">v2.3.0</span> •
-      <a href="#" style="color:#aaa;" onclick="checkForUpdates(event)">Check for Updates</a>
+      <div style="margin-bottom:4px;">Current Version: <strong id="appVersion">v2.4.0</strong></div>
+      <button type="button" id="updateBtn" class="btn-update" onclick="checkForUpdates(event)">↻ Check for Updates</button>
     </div>
   </div>
 
@@ -504,19 +521,4 @@
     </div>
 
     <div id="opponentsBar" class="opponents-bar"></div>
-    <div class="status-banner" id="statusBanner">Your turn!</div>
-
-    <div class="table-area">
-      <div class="card back" onclick="handleDrawCard()">
-        <span>UNO</span>
-      </div>
-      <div id="discardPileCard"></div>
-    </div>
-
-    <div style="text-align:center; margin-bottom:10px; font-size:14px;">
-      Active Color: <strong id="activeColorLabel">RED</strong>
-      <span id="activeColorDot" class="active-color-dot"></span>
-    </div>
-
-    <div class="actions-row">
-      <button class="btn btn-secondary" id="drawBtn" onclick="handleDrawCard()">Draw Card</
+    <div class="status-banner"
