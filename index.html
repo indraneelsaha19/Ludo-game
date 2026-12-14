@@ -361,17 +361,20 @@
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="tabletopFlipBtn" title="Tabletop Flip (Rotate HUD 180° for Red/Green)" class="touch-target px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-300 border border-slate-700 transition active:scale-95 gap-1.5">
+      <button id="tabletopFlipBtn" title="Tabletop Flip (Rotate HUD 180° for Red/Green)" class="touch-target px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-300 border border-slate-700 transition active:scale-95 gap-1.5">
         <span>🔄</span>
         <span class="hidden md:inline">Tabletop Flip</span>
       </button>
       <button id="muteBtn" title="Toggle Sound" class="touch-target p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
         <span id="muteIcon" class="text-base">🔊</span>
       </button>
-      <button id="rulesBtn" class="touch-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 border border-slate-700 transition active:scale-95">
+      <button id="rulesBtn" class="touch-target px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 border border-slate-700 transition active:scale-95">
         Rules
       </button>
-      <button id="newGameBtn" class="touch-target px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-950/50 transition active:scale-95">
+      <button id="endGameBtn" title="End Current Match" class="touch-target px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-xs sm:text-sm font-semibold text-white border border-rose-500/60 shadow-md transition active:scale-95">
+        End Game
+      </button>
+      <button id="newGameBtn" class="touch-target px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-950/50 transition active:scale-95">
         New Game
       </button>
     </div>
@@ -529,9 +532,9 @@
               <span id="directHostArrow">▾</span>
             </button>
             <div id="directHostBox" class="hidden mt-2 space-y-2.5 text-xs">
-              <p class="text-[11px] text-slate-400">Connect all devices to your Personal Hotspot (internet not needed), then pair each friend one by one:</p>
+              <p class="text-[11px] text-slate-400">Connect all devices to the same local Wi-Fi or Personal Hotspot, then pair each friend one by one:</p>
 
-              <!-- Seat Selector for Multi-Peer Hotspot Pairing -->
+              <!-- Seat Selector for Multi-Peer Pairing -->
               <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-2 rounded-xl border border-slate-700">
                 <label for="directTargetSeat" class="text-[11px] font-bold text-slate-300">Pairing Friend Seat:</label>
                 <select id="directTargetSeat" class="min-h-[40px] bg-slate-950 border border-slate-600 text-white text-xs font-bold rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500">
@@ -567,32 +570,40 @@
           </div>
         </div>
 
-        <!-- Player Slots Configuration -->
+        <!-- Player Slots Configuration with Custom Names -->
         <div class="space-y-2 mb-4" id="playerSlotsConfig">
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="0">
-            <div class="flex items-center gap-2.5">
-              <span class="w-4 h-4 rounded-full bg-red-500 ring-2 ring-red-300/40"></span>
-              <div>
-                <span class="font-semibold text-sm text-white block leading-tight">Red (Top-Left)</span>
-                <span id="slotStatus0" class="text-[10px] text-slate-400">Local Seat</span>
+          <!-- Red -->
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="0">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="w-4 h-4 rounded-full bg-red-500 ring-2 ring-red-300/40 shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-red-300">Red (Top-Left)</span>
+                  <span id="slotStatus0" class="text-[10px] text-slate-400 truncate">• Local Seat</span>
+                </div>
+                <input id="playerName0" type="text" maxlength="16" placeholder="Red" aria-label="Red Player Name" class="mt-1 w-full bg-slate-950/90 border border-slate-700 focus:border-red-400 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none" />
               </div>
             </div>
-            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-indigo-500" data-player="0">
+            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 shrink-0" data-player="0">
               <option value="human" selected>👤 Human</option>
               <option value="ai">🤖 AI Bot</option>
               <option value="off">⛔ Off</option>
             </select>
           </div>
 
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="1">
-            <div class="flex items-center gap-2.5">
-              <span class="w-4 h-4 rounded-full bg-green-500 ring-2 ring-green-300/40"></span>
-              <div>
-                <span class="font-semibold text-sm text-white block leading-tight">Green (Top-Right)</span>
-                <span id="slotStatus1" class="text-[10px] text-slate-400">Local / Bot</span>
+          <!-- Green -->
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="1">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="w-4 h-4 rounded-full bg-green-500 ring-2 ring-green-300/40 shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-green-300">Green (Top-Right)</span>
+                  <span id="slotStatus1" class="text-[10px] text-slate-400 truncate">• Local / Bot</span>
+                </div>
+                <input id="playerName1" type="text" maxlength="16" placeholder="Green" aria-label="Green Player Name" class="mt-1 w-full bg-slate-950/90 border border-slate-700 focus:border-green-400 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none" />
               </div>
             </div>
-            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-indigo-500" data-player="1">
+            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 shrink-0" data-player="1">
               <option value="human">👤 Human</option>
               <option value="remote" class="remote-opt hidden">🌐 Remote Friend</option>
               <option value="ai" selected>🤖 AI Bot</option>
@@ -600,15 +611,19 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="2">
-            <div class="flex items-center gap-2.5">
-              <span class="w-4 h-4 rounded-full bg-yellow-400 ring-2 ring-yellow-200/40"></span>
-              <div>
-                <span class="font-semibold text-sm text-white block leading-tight">Yellow (Bottom-Right)</span>
-                <span id="slotStatus2" class="text-[10px] text-slate-400">Local / Bot</span>
+          <!-- Yellow -->
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="2">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="w-4 h-4 rounded-full bg-yellow-400 ring-2 ring-yellow-200/40 shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-yellow-300">Yellow (Bottom-Right)</span>
+                  <span id="slotStatus2" class="text-[10px] text-slate-400 truncate">• Local / Bot</span>
+                </div>
+                <input id="playerName2" type="text" maxlength="16" placeholder="Yellow" aria-label="Yellow Player Name" class="mt-1 w-full bg-slate-950/90 border border-slate-700 focus:border-yellow-400 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none" />
               </div>
             </div>
-            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-indigo-500" data-player="2">
+            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 shrink-0" data-player="2">
               <option value="human">👤 Human</option>
               <option value="remote" class="remote-opt hidden">🌐 Remote Friend</option>
               <option value="ai" selected>🤖 AI Bot</option>
@@ -616,15 +631,19 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-4 h-4 rounded-full bg-blue-500 ring-2 ring-blue-300/40"></span>
-              <div>
-                <span class="font-semibold text-sm text-white block leading-tight">Blue (Bottom-Left)</span>
-                <span id="slotStatus3" class="text-[10px] text-slate-400">Local / Bot</span>
+          <!-- Blue -->
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="3">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="w-4 h-4 rounded-full bg-blue-500 ring-2 ring-blue-300/40 shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-blue-300">Blue (Bottom-Left)</span>
+                  <span id="slotStatus3" class="text-[10px] text-slate-400 truncate">• Local / Bot</span>
+                </div>
+                <input id="playerName3" type="text" maxlength="16" placeholder="Blue" aria-label="Blue Player Name" class="mt-1 w-full bg-slate-950/90 border border-slate-700 focus:border-blue-400 rounded-lg px-2.5 py-1 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none" />
               </div>
             </div>
-            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-indigo-500" data-player="3">
+            <select class="slot-select min-h-[48px] bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 shrink-0" data-player="3">
               <option value="human">👤 Human</option>
               <option value="remote" class="remote-opt hidden">🌐 Remote Friend</option>
               <option value="ai" selected>🤖 AI Bot</option>
@@ -688,6 +707,23 @@
             <span id="assignedSeatLabel" class="text-xs font-bold text-white">Assigned: Green</span>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Game Confirmation Modal -->
+  <div id="endConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="text-4xl mb-2">🏁</div>
+      <h2 class="text-xl sm:text-2xl font-bold text-white mb-1.5">End Current Game?</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mb-5">This will finish the match now and rank players by their current progress.</p>
+      <div class="flex gap-2.5">
+        <button id="cancelEndGameBtn" class="min-h-[48px] flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition">
+          Keep Playing
+        </button>
+        <button id="confirmEndGameBtn" class="min-h-[48px] flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg transition">
+          End Game
+        </button>
       </div>
     </div>
   </div>
@@ -882,7 +918,8 @@
       validMoves: [],
       rankings: [],
       aiTimer: null,
-      tabletopFlipEnabled: false
+      tabletopFlipEnabled: false,
+      endedEarly: false
     };
 
     const net = {
@@ -890,11 +927,11 @@
       myPlayerId: 0,
       peer: null,
       roomCode: '',
-      connections: [],      // Active connections: { conn, dc, playerId, type }
+      connections: [],
       hostConn: null,
-      manualSessions: {},   // Per-seat Host RTCPeerConnections: { 1: { pc, dc }, 2: { pc, dc }, 3: { pc, dc } }
-      manualClientPC: null, // Client RTCPeerConnection
-      manualDC: null        // Client RTCDataChannel
+      manualSessions: {},
+      manualClientPC: null,
+      manualDC: null
     };
 
     function isLocalControlledPlayer(player) {
@@ -1149,6 +1186,7 @@
       }
 
       setTimeout(() => {
+        if (state.phase === 'GAME_OVER') return;
         cube.classList.remove('rolling');
         cube.style.transform = DICE_ROTATIONS[rolled];
         state.diceValue = rolled;
@@ -1164,9 +1202,9 @@
           sfx.forfeit();
           state.consecutiveSixes = 0;
           updateSixesUI();
-          updateHUDStatus('Rolled three 6s in a row! Turn forfeited.', 'Forfeited');
+          updateHUDStatus(`${currentPlayer.name} rolled three 6s in a row! Turn forfeited.`, 'Forfeited');
           broadcastGameState();
-          setTimeout(() => advanceToNextPlayer(), 1350);
+          setTimeout(() => { if (state.phase !== 'GAME_OVER') advanceToNextPlayer(); }, 1350);
           return;
         }
 
@@ -1174,9 +1212,10 @@
         state.validMoves = validMoves;
 
         if (validMoves.length === 0) {
-          updateHUDStatus(`Rolled ${rolled} — No valid moves.`, 'No Moves');
+          updateHUDStatus(`${currentPlayer.name} rolled ${rolled} — No valid moves.`, 'No Moves');
           broadcastGameState();
           setTimeout(() => {
+            if (state.phase === 'GAME_OVER') return;
             if (rolled === 6) {
               state.phase = 'WAITING_ROLL';
               prepareTurn();
@@ -1189,9 +1228,10 @@
 
         if (currentPlayer.type === 'ai') {
           state.phase = 'ANIMATING';
-          updateHUDStatus(`Bot rolled ${rolled}...`, `Rolled ${rolled}`);
+          updateHUDStatus(`${currentPlayer.name} rolled ${rolled}...`, `Rolled ${rolled}`);
           broadcastGameState();
-          setTimeout(() => {
+          state.aiTimer = setTimeout(() => {
+            if (state.phase === 'GAME_OVER') return;
             const chosenToken = chooseBestAIMove(currentPlayer, validMoves, rolled);
             executeTokenMove(currentPlayer, chosenToken, rolled);
           }, 550);
@@ -1201,16 +1241,17 @@
         const allInYard = validMoves.every(tIdx => currentPlayer.tokens[tIdx] === -1);
         if (validMoves.length === 1 || allInYard) {
           state.phase = 'ANIMATING';
-          updateHUDStatus(`Rolled ${rolled}! Moving token...`, `Rolled ${rolled}`);
+          updateHUDStatus(`${currentPlayer.name} rolled ${rolled}! Moving token...`, `Rolled ${rolled}`);
           broadcastGameState();
           setTimeout(() => {
+            if (state.phase === 'GAME_OVER') return;
             executeTokenMove(currentPlayer, validMoves[0], rolled);
           }, 380);
         } else {
           state.phase = 'SELECT_TOKEN';
           const isMine = isLocalControlledPlayer(currentPlayer);
           updateHUDStatus(
-            isMine ? `Rolled ${rolled}! Tap a glowing token to move.` : `${currentPlayer.name} rolled ${rolled} — choosing token...`,
+            isMine ? `${currentPlayer.name} rolled ${rolled}! Tap a glowing token to move.` : `${currentPlayer.name} rolled ${rolled} — choosing token...`,
             isMine ? 'Select Token' : 'Waiting'
           );
           renderTokens();
@@ -1253,6 +1294,7 @@
         await sleep(240);
       } else {
         for (let s = 1; s <= diceVal; s++) {
+          if (state.phase === 'GAME_OVER') return;
           player.tokens[tokenIdx] = startStep + s;
           sfx.step();
           renderTokens();
@@ -1261,6 +1303,7 @@
         }
       }
 
+      if (state.phase === 'GAME_OVER') return;
       const finalStep = player.tokens[tokenIdx];
 
       if (finalStep === 56) {
@@ -1288,13 +1331,14 @@
               otherPlayer.tokens[otherTIdx] = -1;
             });
             renderTokens();
-            updateHUDStatus(`Captured ${opponentsHere[0].otherPlayer.name}! Bonus roll!`, 'Capture!');
+            updateHUDStatus(`${player.name} captured ${opponentsHere[0].otherPlayer.name}! Bonus roll!`, 'Capture!');
             broadcastGameState();
             await sleep(450);
           }
         }
       }
 
+      if (state.phase === 'GAME_OVER') return;
       updateScoreboard();
 
       if (player.tokens.every(s => s === 56) && player.finishedRank === null) {
@@ -1309,8 +1353,9 @@
             state.rankings.push(activeRemaining[0].id);
             activeRemaining[0].finishedRank = state.rankings.length;
           }
+          state.endedEarly = false;
           broadcastGameState();
-          showWinModal(player, activeRemaining.length > 1);
+          showWinModal(player, activeRemaining.length > 1, false);
           return;
         }
       }
@@ -1320,13 +1365,47 @@
       if (earnedBonusRoll) {
         const reason = capturedOpponent ? 'Capture bonus roll!' : reachedHome ? 'Home bonus roll!' : 'Rolled a 6! Bonus roll!';
         state.phase = 'WAITING_ROLL';
-        updateHUDStatus(reason, isLocalControlledPlayer(player) ? 'Bonus Roll' : 'Waiting');
+        updateHUDStatus(`${player.name}: ${reason}`, isLocalControlledPlayer(player) ? 'Bonus Roll' : 'Waiting');
         broadcastGameState();
         if (player.type === 'ai') {
           state.aiTimer = setTimeout(() => rollDice(), 650);
         }
       } else {
         advanceToNextPlayer();
+      }
+    }
+
+    function endCurrentMatchNow() {
+      if (state.aiTimer) clearTimeout(state.aiTimer);
+      state.phase = 'GAME_OVER';
+      state.validMoves = [];
+      state.endedEarly = true;
+      renderTokens();
+
+      // Rank remaining active players by tokens home first, then total step progress
+      const unranked = state.players
+        .filter(p => p.type !== 'off' && !state.rankings.includes(p.id))
+        .sort((a, b) => {
+          const homeA = a.tokens.filter(s => s === 56).length;
+          const homeB = b.tokens.filter(s => s === 56).length;
+          if (homeB !== homeA) return homeB - homeA;
+          const progA = a.tokens.reduce((sum, s) => sum + (s === -1 ? 0 : s + 1), 0);
+          const progB = b.tokens.reduce((sum, s) => sum + (s === -1 ? 0 : s + 1), 0);
+          return progB - progA;
+        });
+
+      unranked.forEach(p => {
+        state.rankings.push(p.id);
+        p.finishedRank = state.rankings.length;
+      });
+
+      updateScoreboard();
+      updateHUDStatus('Match ended.', 'Ended');
+      broadcastGameState();
+
+      const topPlayer = state.players[state.rankings[0]] || state.players.find(p => p.type !== 'off');
+      if (topPlayer) {
+        showWinModal(topPlayer, false, true);
       }
     }
 
@@ -1355,11 +1434,11 @@
       updateTurnBanner();
 
       if (currentPlayer.type === 'ai') {
-        updateHUDStatus(`${currentPlayer.name} Bot is thinking...`, 'Bot Turn');
+        updateHUDStatus(`${currentPlayer.name} is thinking...`, 'Bot Turn');
         broadcastGameState();
         state.aiTimer = setTimeout(() => rollDice(), 650);
       } else if (isLocalControlledPlayer(currentPlayer)) {
-        updateHUDStatus('Your turn! Tap the dice to roll!', 'Roll');
+        updateHUDStatus(`${currentPlayer.name}'s turn! Tap the dice to roll!`, 'Roll');
         broadcastGameState();
       } else {
         updateHUDStatus(`Waiting for ${currentPlayer.name} to roll...`, 'Waiting');
@@ -1511,7 +1590,7 @@
         row.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-3 h-3 rounded-full shrink-0" style="background:${meta.hex}"></span>
-            <span class="text-xs sm:text-sm font-semibold text-white truncate">${p.name}${youLabel}</span>
+            <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(p.name)}${youLabel}</span>
             <span class="text-[10px] text-slate-400">${roleIcon}</span>
           </div>
           <div class="flex items-center gap-2">
@@ -1523,12 +1602,23 @@
       });
     }
 
-    function showWinModal(winner, canContinue) {
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function showWinModal(winner, canContinue, endedEarly = false) {
       state.phase = 'GAME_OVER';
       const modal = document.getElementById('winModal');
-      document.getElementById('winnerTitle').textContent = `${winner.name} Wins!`;
-      document.getElementById('winnerSubtitle').textContent =
-        winner.type === 'ai' ? 'The AI Bot brought all 4 tokens home!' : 'Congratulations! All 4 tokens reached home!';
+      if (endedEarly) {
+        document.getElementById('winnerTitle').textContent = 'Game Ended';
+        document.getElementById('winnerSubtitle').textContent = `Final standings (${winner.name} in the lead):`;
+      } else {
+        document.getElementById('winnerTitle').textContent = `${winner.name} Wins!`;
+        document.getElementById('winnerSubtitle').textContent =
+          winner.type === 'ai' ? `${winner.name} (AI Bot) brought all 4 tokens home!` : `Congratulations ${winner.name}! All 4 tokens reached home!`;
+      }
 
       const podium = document.getElementById('podiumList');
       podium.innerHTML = '';
@@ -1548,7 +1638,7 @@
           <div class="flex items-center gap-2">
             <span>${medal}</span>
             <span class="w-3 h-3 rounded-full" style="background:${meta.hex}"></span>
-            <span class="font-semibold text-sm text-white">${p.name}</span>
+            <span class="font-semibold text-sm text-white">${escapeHTML(p.name)}</span>
           </div>
           <span class="text-xs font-bold text-slate-300">${homeCount}/4 Home</span>
         `;
@@ -1642,6 +1732,7 @@
           consecutiveSixes: state.consecutiveSixes,
           validMoves: state.validMoves,
           rankings: state.rankings,
+          endedEarly: state.endedEarly,
           statusText: document.getElementById('statusText').textContent
         }
       });
@@ -1728,16 +1819,17 @@
 
       const statusSpan = document.getElementById(`slotStatus${assignedId}`);
       if (statusSpan) {
-        statusSpan.textContent = '✅ Friend Connected!';
-        statusSpan.className = 'text-[10px] font-bold text-emerald-400';
+        statusSpan.textContent = '• ✅ Connected!';
+        statusSpan.className = 'text-[10px] font-bold text-emerald-400 truncate';
       }
 
       updateNetBadge(true, `Host (${net.connections.length} Connected)`);
 
+      const customName = document.getElementById(`playerName${assignedId}`)?.value.trim() || PLAYERS_META[assignedId].name;
       const welcomePayload = JSON.stringify({
         type: 'seat_assigned',
         playerId: assignedId,
-        colorName: PLAYERS_META[assignedId].name,
+        colorName: customName,
         hex: PLAYERS_META[assignedId].hex
       });
       if (connWrapper.conn) connWrapper.conn.send(welcomePayload);
@@ -1751,12 +1843,12 @@
         net.connections.splice(idx, 1);
         const statusSpan = document.getElementById(`slotStatus${left.playerId}`);
         if (statusSpan) {
-          statusSpan.textContent = 'Waiting for friend...';
-          statusSpan.className = 'text-[10px] text-slate-400';
+          statusSpan.textContent = '• Waiting for friend...';
+          statusSpan.className = 'text-[10px] text-slate-400 truncate';
         }
-        if (state.phase !== 'SETUP' && state.players[left.playerId]) {
+        if (state.phase !== 'SETUP' && state.phase !== 'GAME_OVER' && state.players[left.playerId]) {
           state.players[left.playerId].type = 'ai';
-          updateHUDStatus(`${PLAYERS_META[left.playerId].name} disconnected — AI Bot took over.`, 'Bot Sub');
+          updateHUDStatus(`${state.players[left.playerId].name} disconnected — AI Bot took over.`, 'Bot Sub');
           updateScoreboard();
           if (state.currentPlayerIdx === left.playerId && state.phase === 'WAITING_ROLL') {
             setTimeout(() => rollDice(), 700);
@@ -1861,6 +1953,7 @@
         state.consecutiveSixes = s.consecutiveSixes;
         state.validMoves = s.validMoves;
         state.rankings = s.rankings;
+        state.endedEarly = Boolean(s.endedEarly);
 
         document.getElementById('setupModal').classList.add('hidden');
         document.getElementById('modeSubtitle').textContent = 'Multiplayer Match';
@@ -1883,12 +1976,11 @@
 
         if (state.phase === 'GAME_OVER' && state.rankings.length > 0) {
           const winner = state.players[state.rankings[0]];
-          showWinModal(winner, false);
+          showWinModal(winner, false, state.endedEarly);
         }
       }
     }
 
-    // Per-seat Direct WebRTC Offer/Answer so up to 3 friends can pair sequentially over Hotspot
     async function createManualDirectOfferForSeat(seatId) {
       if (net.manualSessions[seatId]?.pc) {
         try { net.manualSessions[seatId].pc.close(); } catch (e) {}
@@ -1984,11 +2076,11 @@
           remoteOpts.forEach(opt => opt.classList.remove('hidden'));
           selects[0].value = 'human';
           selects[0].disabled = true;
-          document.getElementById('slotStatus0').textContent = 'Host (You)';
+          document.getElementById('slotStatus0').textContent = '• Host (You)';
           for (let i = 1; i <= 3; i++) {
             if (selects[i].value !== 'off') selects[i].value = 'remote';
             document.getElementById(`slotStatus${i}`).textContent =
-              selects[i].value === 'remote' ? 'Waiting for friend...' : 'Local / Bot';
+              selects[i].value === 'remote' ? '• Waiting for friend...' : '• Local / Bot';
           }
           initHostRoom();
         } else {
@@ -1998,10 +2090,10 @@
           hostLobby.classList.add('hidden');
           remoteOpts.forEach(opt => opt.classList.add('hidden'));
           selects[0].disabled = false;
-          document.getElementById('slotStatus0').textContent = 'Local Seat';
+          document.getElementById('slotStatus0').textContent = '• Local Seat';
           for (let i = 1; i <= 3; i++) {
             if (selects[i].value === 'remote') selects[i].value = 'ai';
-            document.getElementById(`slotStatus${i}`).textContent = 'Local / Bot';
+            document.getElementById(`slotStatus${i}`).textContent = '• Local / Bot';
           }
         }
       }
@@ -2049,9 +2141,11 @@
         if (role === 'remote' && !connectedIds.has(idx)) {
           role = 'ai';
         }
+        const nameInput = document.getElementById(`playerName${idx}`);
+        const customName = nameInput ? nameInput.value.trim() : '';
         configuredPlayers.push({
           id: idx,
-          name: PLAYERS_META[idx].name,
+          name: customName || PLAYERS_META[idx].name,
           colorClass: PLAYERS_META[idx].colorClass,
           type: role,
           tokens: [-1, -1, -1, -1],
@@ -2073,6 +2167,7 @@
       state.consecutiveSixes = 0;
       state.validMoves = [];
       state.diceValue = 1;
+      state.endedEarly = false;
 
       const firstActive = state.players.findIndex(p => p.type !== 'off');
       state.currentPlayerIdx = firstActive !== -1 ? firstActive : 0;
@@ -2221,7 +2316,6 @@
       await acceptManualDirectAnswerForSeat(seatId, ans);
       document.getElementById('acceptDirectAnswerBtn').textContent = '✅ Paired!';
 
-      // Auto-advance seat selector to next unpaired friend seat
       const nextSeat = seatId < 3 ? seatId + 1 : 1;
       setTimeout(() => {
         const seatSel = document.getElementById('directTargetSeat');
@@ -2273,6 +2367,20 @@
       if (currentPlayer && isLocalControlledPlayer(currentPlayer) && state.phase === 'WAITING_ROLL') {
         rollDice();
       }
+    });
+
+    document.getElementById('endGameBtn').addEventListener('click', () => {
+      if (state.phase === 'SETUP' || state.phase === 'GAME_OVER') return;
+      document.getElementById('endConfirmModal').classList.remove('hidden');
+    });
+
+    document.getElementById('cancelEndGameBtn').addEventListener('click', () => {
+      document.getElementById('endConfirmModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmEndGameBtn').addEventListener('click', () => {
+      document.getElementById('endConfirmModal').classList.add('hidden');
+      endCurrentMatchNow();
     });
 
     document.getElementById('newGameBtn').addEventListener('click', () => {
