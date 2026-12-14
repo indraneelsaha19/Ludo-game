@@ -58,10 +58,10 @@
       font-family: 'Fredoka', sans-serif;
     }
 
-    /* Responsive Board Wrapper (Portrait & iPad Landscape / Stage Manager) */
+    /* Responsive Board Wrapper */
     .board-container {
-      width: min(92vw, 60dvh, 660px);
-      height: min(92vw, 60dvh, 660px);
+      width: min(92vw, 56dvh, 660px);
+      height: min(92vw, 56dvh, 660px);
       aspect-ratio: 1 / 1;
       background: #ffffff;
       border-radius: 18px;
@@ -81,7 +81,6 @@
       }
     }
 
-    /* Tabletop Flip Animation for Face-to-Face iPad Pass & Play */
     #hudPanel {
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -90,7 +89,6 @@
       transform: rotate(180deg);
     }
 
-    /* Touch-First 48x48 Minimum Targets */
     .touch-target {
       min-width: 48px;
       min-height: 48px;
@@ -187,7 +185,6 @@
     .cell-yellow { background-color: var(--yellow-main); border-color: #ca8a04; }
     .cell-blue { background-color: var(--blue-main); border-color: #2563eb; }
 
-    /* Star Safe Zones */
     .star-icon {
       width: 68%;
       height: 68%;
@@ -238,7 +235,6 @@
       pointer-events: none;
     }
 
-    /* Enlarged Invisible 48px Touch Hit-Box for Reliable Tablet Tapping */
     .token::before {
       content: '';
       position: absolute;
@@ -257,7 +253,6 @@
     .token-yellow { background: radial-gradient(circle at 35% 30%, #fde047, #eab308 70%, #854d0e); color: #1e293b; text-shadow: none; }
     .token-blue { background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb 70%, #1e3a8a); }
 
-    /* Movable Token Highlight */
     .token.movable {
       cursor: pointer;
       z-index: 40;
@@ -331,7 +326,6 @@
       height: 13px;
     }
 
-    /* Cube Face Transforms */
     .face-1 { transform: rotateY(0deg) translateZ(32px); }
     .face-2 { transform: rotateY(90deg) translateZ(32px); }
     .face-3 { transform: rotateY(180deg) translateZ(32px); }
@@ -339,7 +333,6 @@
     .face-5 { transform: rotateX(90deg) translateZ(32px); }
     .face-6 { transform: rotateX(-90deg) translateZ(32px); }
 
-    /* Custom Scrollbar for Modals */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #1e293b; }
     ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
@@ -384,16 +377,16 @@
     </div>
   </header>
 
-  <!-- Main Game Area: Portrait (Board Top, Controls Below) / Landscape & iPad Split View (Board Left, HUD Docked Right) -->
+  <!-- Main Game Area -->
   <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-2 sm:py-3 flex flex-col landscape:flex-row items-center justify-center gap-3 sm:gap-5 landscape:gap-6 overflow-hidden">
 
-    <!-- Board Container: Centered Top in Portrait, Anchored Left in Landscape -->
+    <!-- Board Container -->
     <div class="board-container order-1" id="boardContainer">
       <div class="ludo-grid" id="ludoGrid"></div>
       <div class="tokens-layer" id="tokensLayer"></div>
     </div>
 
-    <!-- HUD Control Panel: Reachable Underneath in Portrait, Docked Right in Landscape -->
+    <!-- HUD Control Panel -->
     <div id="hudPanel" class="w-full max-w-[660px] landscape:w-80 xl:landscape:w-96 flex flex-col gap-2.5 sm:gap-3.5 order-2 shrink-0">
 
       <!-- Active Turn & Dice Card -->
@@ -410,42 +403,36 @@
             </p>
           </div>
 
-          <!-- 3D Interactive Dice (Generous Touch Target) -->
+          <!-- 3D Interactive Dice -->
           <div class="flex flex-col items-center shrink-0">
             <button id="diceTrigger" aria-label="Roll Dice" class="min-w-[76px] min-h-[76px] p-2 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-slate-500 flex items-center justify-center transition active:scale-95 focus:outline-none">
               <div class="dice-scene">
                 <div id="diceCube" class="dice-cube">
-                  <!-- Face 1 -->
                   <div class="dice-face face-1">
                     <div></div><div></div><div></div>
                     <div></div><div class="pip red-pip"></div><div></div>
                     <div></div><div></div><div></div>
                   </div>
-                  <!-- Face 2 -->
                   <div class="dice-face face-2">
                     <div class="pip"></div><div></div><div></div>
                     <div></div><div></div><div></div>
                     <div></div><div></div><div class="pip"></div>
                   </div>
-                  <!-- Face 3 -->
                   <div class="dice-face face-3">
                     <div class="pip"></div><div></div><div></div>
                     <div></div><div class="pip"></div><div></div>
                     <div></div><div></div><div class="pip"></div>
                   </div>
-                  <!-- Face 4 -->
                   <div class="dice-face face-4">
                     <div class="pip"></div><div></div><div class="pip"></div>
                     <div></div><div></div><div></div>
                     <div class="pip"></div><div></div><div class="pip"></div>
                   </div>
-                  <!-- Face 5 -->
                   <div class="dice-face face-5">
                     <div class="pip"></div><div></div><div class="pip"></div>
                     <div></div><div class="pip"></div><div></div>
                     <div class="pip"></div><div></div><div class="pip"></div>
                   </div>
-                  <!-- Face 6 -->
                   <div class="dice-face face-6">
                     <div class="pip"></div><div></div><div class="pip"></div>
                     <div class="pip"></div><div></div><div class="pip"></div>
@@ -471,13 +458,10 @@
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Home Progress</h2>
           <span class="text-[11px] text-slate-400">4 Tokens to Win</span>
         </div>
-        <div id="scoreboardList" class="grid grid-cols-2 landscape:grid-cols-1 gap-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="scoreboardList" class="grid grid-cols-2 landscape:grid-cols-1 gap-2"></div>
       </div>
 
     </div>
-
   </main>
 
   <!-- Setup Modal -->
@@ -491,7 +475,7 @@
         <p class="text-xs sm:text-sm text-slate-400 mt-1">Play offline on one screen or connect nearby friends</p>
       </div>
 
-      <!-- Mode Switcher Tabs (48px+ Touch Targets) -->
+      <!-- Mode Switcher Tabs -->
       <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800 mb-4">
         <button type="button" data-mode="local" class="mode-tab-btn min-h-[48px] py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow transition">
           📱 Local / AI
@@ -504,9 +488,8 @@
         </button>
       </div>
 
-      <!-- ==================== TAB 1 & 2: LOCAL OR HOST SETUP ==================== -->
+      <!-- LOCAL OR HOST SETUP -->
       <div id="localOrHostPanel">
-        <!-- Quick Player Count Presets -->
         <div class="mb-3.5">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Number of Players</label>
           <div class="grid grid-cols-3 gap-2">
@@ -522,7 +505,7 @@
           </div>
         </div>
 
-        <!-- Host Room Info Box (Only visible in Host Mode) -->
+        <!-- Host Room Info Box -->
         <div id="hostLobbyPanel" class="hidden mb-3.5 p-3.5 rounded-2xl bg-slate-800/90 border border-indigo-500/40 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -542,7 +525,7 @@
           <!-- Zero-Internet Hotspot Direct WebRTC Toggle -->
           <div class="pt-2 border-t border-slate-700/80">
             <button type="button" id="toggleDirectHostBtn" class="min-h-[44px] w-full flex items-center justify-between text-left text-xs font-bold text-emerald-300 hover:text-emerald-200">
-              <span>📶 Zero-Internet Hotspot Direct Link (iPad Copy/Paste)</span>
+              <span>📶 Zero-Internet Hotspot Direct Link (Copy/Paste)</span>
               <span id="directHostArrow">▾</span>
             </button>
             <div id="directHostBox" class="hidden mt-2 space-y-2.5 text-xs">
@@ -572,9 +555,8 @@
           </div>
         </div>
 
-        <!-- Player Slots Configuration (48px+ Select Controls) -->
+        <!-- Player Slots Configuration -->
         <div class="space-y-2 mb-4" id="playerSlotsConfig">
-          <!-- Red -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="0">
             <div class="flex items-center gap-2.5">
               <span class="w-4 h-4 rounded-full bg-red-500 ring-2 ring-red-300/40"></span>
@@ -590,7 +572,6 @@
             </select>
           </div>
 
-          <!-- Green -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="1">
             <div class="flex items-center gap-2.5">
               <span class="w-4 h-4 rounded-full bg-green-500 ring-2 ring-green-300/40"></span>
@@ -607,7 +588,6 @@
             </select>
           </div>
 
-          <!-- Yellow -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="2">
             <div class="flex items-center gap-2.5">
               <span class="w-4 h-4 rounded-full bg-yellow-400 ring-2 ring-yellow-200/40"></span>
@@ -624,7 +604,6 @@
             </select>
           </div>
 
-          <!-- Blue -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/90 border border-slate-700" data-slot="3">
             <div class="flex items-center gap-2.5">
               <span class="w-4 h-4 rounded-full bg-blue-500 ring-2 ring-blue-300/40"></span>
@@ -651,7 +630,7 @@
         </button>
       </div>
 
-      <!-- ==================== TAB 3: JOIN REMOTE ROOM ==================== -->
+      <!-- JOIN REMOTE ROOM -->
       <div id="joinRoomPanel" class="hidden space-y-3.5">
         <div class="p-3.5 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2.5">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Enter 6-Character Room Code</label>
@@ -663,10 +642,10 @@
           </div>
         </div>
 
-        <!-- Zero-Internet Hotspot Direct Join (iPad Touch Friendly) -->
+        <!-- Zero-Internet Hotspot Direct Join -->
         <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/80">
           <button type="button" id="toggleDirectJoinBtn" class="min-h-[44px] w-full flex items-center justify-between text-left text-xs font-bold text-emerald-300 hover:text-emerald-200">
-            <span>📶 Zero-Internet Hotspot Direct Join (iPad Copy/Paste)</span>
+            <span>📶 Zero-Internet Hotspot Direct Join (Copy/Paste)</span>
             <span id="directJoinArrow">▾</span>
           </button>
           <div id="directJoinBox" class="hidden mt-2.5 space-y-2.5 text-xs">
@@ -713,7 +692,7 @@
         <p><strong class="text-white">2. Bonus Rolls:</strong> Rolling a <span class="text-amber-400 font-bold">6</span> or <span class="text-emerald-400 font-bold">capturing</span> an opponent grants an extra roll. Rolling three 6s in a row forfeits your turn.</p>
         <p><strong class="text-white">3. Capturing:</strong> Land on a single opponent token on any regular white square to send it back to its starting yard.</p>
         <p><strong class="text-white">4. Safe Zones:</strong> Tokens on the <span class="text-indigo-400 font-bold">4 colored start squares</span> or the <span class="text-indigo-400 font-bold">4 star squares</span> (8 safe zones total) cannot be captured.</p>
-        <p><strong class="text-white">5. iPad Tabletop Flip:</strong> Enable <span class="text-indigo-400 font-bold">Tabletop Flip</span> in the top bar when playing face-to-face on an iPad—the dice and status card automatically rotate 180° for Red &amp; Green players.</p>
+        <p><strong class="text-white">5. Tabletop Flip:</strong> Enable <span class="text-indigo-400 font-bold">Tabletop Flip</span> in the top bar when playing face-to-face on an iPad—the dice and status card automatically rotate 180° for Red &amp; Green players.</p>
       </div>
       <button id="gotItRulesBtn" class="min-h-[48px] mt-3 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">
         Got It
@@ -742,50 +721,183 @@
   </div>
 
   <script>
-    /**
-     * ============================================================================
-     * CLASSIC LUDO — COMPLETE SINGLE-FILE GAME ENGINE
-     * ============================================================================
-     * Coordinate System:
-     *   15x15 Grid indexed by (row, col) from 0 to 14.
-     *   Center of any cell (r, c) in percentage of board:
-     *     x% = ((c + 0.5) / 15) * 100
-     *     y% = ((r + 0.5) / 15) * 100
-     *
-     * Token Progress Model (per token):
-     *   step = -1        -> Inside Home Yard (Base)
-     *   step = 0 .. 50   -> On the 52-tile main outer track (relative to player's start index)
-     *   step = 51 .. 55  -> On the player's private 5-tile colored home stretch
-     *   step = 56        -> Reached the Center Home Triangle (Finished!)
-     */
+    // ============================================================================
+    // 1. SOUND SYNTHESIZER (Web Audio API — Zero External Audio Files)
+    // ============================================================================
+    const sfx = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, type = 'sine', duration = 0.1, vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      diceRoll() {
+        for (let i = 0; i < 6; i++) {
+          this.tone(180 + Math.random() * 240, 'triangle', 0.05, 0.08, i * 0.065);
+        }
+      },
+      step() {
+        this.tone(420, 'sine', 0.06, 0.1);
+      },
+      deploy() {
+        this.tone(360, 'triangle', 0.09, 0.14, 0);
+        this.tone(540, 'triangle', 0.12, 0.14, 0.08);
+      },
+      capture() {
+        this.tone(520, 'sawtooth', 0.1, 0.14, 0);
+        this.tone(320, 'sawtooth', 0.14, 0.14, 0.08);
+        this.tone(180, 'sawtooth', 0.2, 0.14, 0.18);
+      },
+      home() {
+        this.tone(523.25, 'sine', 0.12, 0.15, 0);
+        this.tone(659.25, 'sine', 0.12, 0.15, 0.1);
+        this.tone(783.99, 'sine', 0.22, 0.16, 0.2);
+      },
+      forfeit() {
+        this.tone(240, 'sawtooth', 0.16, 0.12, 0);
+        this.tone(180, 'sawtooth', 0.24, 0.12, 0.14);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => this.tone(n, 'triangle', 0.22, 0.16, idx * 0.12));
+      }
+    };
+
+    // ============================================================================
+    // 2. BOARD COORDINATES & TRACK CONSTANTS (15x15 Grid)
+    // ============================================================================
+    const MAIN_TRACK = [
+      // Red arm top row (moving right)
+      [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
+      // Green arm left col (moving up)
+      [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
+      // Top turn
+      [0, 7],
+      // Green arm right col (moving down)
+      [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+      // Yellow arm top row (moving right)
+      [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
+      // Right turn
+      [7, 14],
+      // Yellow arm bottom row (moving left)
+      [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
+      // Blue arm right col (moving down)
+      [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+      // Bottom turn
+      [14, 7],
+      // Blue arm left col (moving up)
+      [14, 6], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
+      // Red arm bottom row (moving left)
+      [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
+      // Left turn
+      [7, 0],
+      // Entry tile before Red start
+      [6, 0]
+    ];
+
+    // 8 Safe Zones: 4 colored start tiles (0, 13, 26, 39) + 4 star tiles (8, 21, 34, 47)
+    const STAR_ONLY_INDICES = [8, 21, 34, 47];
+    const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const PLAYERS_META = [
+      {
+        id: 0,
+        name: 'Red',
+        colorClass: 'red',
+        hex: '#ef4444',
+        borderHex: '#ef4444',
+        startTrackIdx: 0,
+        yardCoords: [[1.65, 1.65], [1.65, 3.35], [3.35, 1.65], [3.35, 3.35]],
+        homeStretch: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]]
+      },
+      {
+        id: 1,
+        name: 'Green',
+        colorClass: 'green',
+        hex: '#22c55e',
+        borderHex: '#22c55e',
+        startTrackIdx: 13,
+        yardCoords: [[1.65, 10.65], [1.65, 12.35], [3.35, 10.65], [3.35, 12.35]],
+        homeStretch: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]]
+      },
+      {
+        id: 2,
+        name: 'Yellow',
+        colorClass: 'yellow',
+        hex: '#eab308',
+        borderHex: '#eab308',
+        startTrackIdx: 26,
+        yardCoords: [[10.65, 10.65], [10.65, 12.35], [12.35, 10.65], [12.35, 12.35]],
+        homeStretch: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]]
+      },
+      {
+        id: 3,
+        name: 'Blue',
+        colorClass: 'blue',
+        hex: '#3b82f6',
+        borderHex: '#3b82f6',
+        startTrackIdx: 39,
+        yardCoords: [[10.65, 1.65], [10.65, 3.35], [12.35, 1.65], [12.35, 3.35]],
+        homeStretch: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]]
+      }
+    ];
+
+    const DICE_ROTATIONS = {
+      1: 'rotateX(0deg) rotateY(0deg)',
+      2: 'rotateX(0deg) rotateY(-90deg)',
+      3: 'rotateX(0deg) rotateY(180deg)',
+      4: 'rotateX(0deg) rotateY(90deg)',
+      5: 'rotateX(-90deg) rotateY(0deg)',
+      6: 'rotateX(90deg) rotateY(0deg)'
+    };
 
     // ============================================================================
     // 3. GAME STATE & NETWORKING STATE
     // ============================================================================
     const state = {
-      players: [], // { id, name, colorClass, type: 'human'|'remote'|'ai'|'off', tokens: [step0..3], finishedRank: null }
+      players: [],
       currentPlayerIdx: 0,
-      phase: 'SETUP', // 'SETUP' | 'WAITING_ROLL' | 'ROLLING' | 'SELECT_TOKEN' | 'ANIMATING' | 'GAME_OVER'
+      phase: 'SETUP',
       diceValue: 1,
       consecutiveSixes: 0,
-      validMoves: [], // array of tokenIndex (0..3)
-      rankings: [],   // array of player ids in order of completion
+      validMoves: [],
+      rankings: [],
       aiTimer: null,
       tabletopFlipEnabled: false
     };
 
     const net = {
-      mode: 'local', // 'local' | 'host' | 'client'
-      myPlayerId: 0, // Host is 0 (Red); Clients receive their assigned playerId (1, 2, or 3)
+      mode: 'local',
+      myPlayerId: 0,
       peer: null,
       roomCode: '',
-      connections: [], // Host: array of { conn, playerId, type: 'peerjs'|'manual', dc }
-      hostConn: null,  // Client: connection to Host
-      manualPC: null,  // Raw RTCPeerConnection for zero-internet hotspot copy/paste
+      connections: [],
+      hostConn: null,
+      manualPC: null,
       manualDC: null
     };
 
-    // Helper: Does this device control the given playerId?
     function isLocalControlledPlayer(player) {
       if (!player) return false;
       if (net.mode === 'local') return player.type === 'human';
@@ -795,13 +907,12 @@
     }
 
     // ============================================================================
-    // 4. BOARD RENDERING (15x15 Grid + SVG Center + Safe Stars)
+    // 4. BOARD RENDERING
     // ============================================================================
     function buildBoardDOM() {
       const grid = document.getElementById('ludoGrid');
       grid.innerHTML = '';
 
-      // Lookup maps for special cells
       const startCellMap = {
         '6,1': 'cell-red',
         '1,8': 'cell-green',
@@ -829,43 +940,35 @@
         </svg>
       `;
 
-      // Render row by row, col by col; merge 6x6 yards and 3x3 center
       for (let r = 0; r < 15; r++) {
         for (let c = 0; c < 15; c++) {
-          // Top-Left Red Yard (0..5, 0..5)
           if (r < 6 && c < 6) {
             if (r === 0 && c === 0) grid.appendChild(createYardElement('red'));
             continue;
           }
-          // Top-Right Green Yard (0..5, 9..14)
           if (r < 6 && c > 8) {
             if (r === 0 && c === 9) grid.appendChild(createYardElement('green'));
             continue;
           }
-          // Bottom-Left Blue Yard (9..14, 0..5)
           if (r > 8 && c < 6) {
             if (r === 9 && c === 0) grid.appendChild(createYardElement('blue'));
             continue;
           }
-          // Bottom-Right Yellow Yard (9..14, 9..14)
           if (r > 8 && c > 8) {
             if (r === 9 && c === 9) grid.appendChild(createYardElement('yellow'));
             continue;
           }
-          // Center 3x3 Home Triangles (6..8, 6..8)
           if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
             if (r === 6 && c === 6) grid.appendChild(createHomeCenterElement());
             continue;
           }
 
-          // Normal Track or Home Stretch Cell
           const cell = document.createElement('div');
           cell.className = 'cell';
           const key = `${r},${c}`;
 
           if (startCellMap[key]) {
             cell.classList.add(startCellMap[key]);
-            // Subtle white star/arrow accent on start square
             cell.innerHTML = `<svg class="star-icon" viewBox="0 0 24 24" fill="rgba(255,255,255,0.45)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
           } else if (homeStretchMap[key]) {
             cell.classList.add(homeStretchMap[key]);
@@ -897,13 +1000,9 @@
       center.className = 'home-center';
       center.innerHTML = `
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <!-- Left: Red -->
           <polygon points="0,0 50,50 0,100" fill="#ef4444" stroke="#1e293b" stroke-width="1"/>
-          <!-- Top: Green -->
           <polygon points="0,0 100,0 50,50" fill="#22c55e" stroke="#1e293b" stroke-width="1"/>
-          <!-- Right: Yellow -->
           <polygon points="100,0 100,100 50,50" fill="#eab308" stroke="#1e293b" stroke-width="1"/>
-          <!-- Bottom: Blue -->
           <polygon points="0,100 100,100 50,50" fill="#3b82f6" stroke="#1e293b" stroke-width="1"/>
         </svg>
       `;
@@ -920,24 +1019,16 @@
 
     function getTokenGridCoords(playerId, tokenIdx, step) {
       const meta = PLAYERS_META[playerId];
-      if (step === -1) {
-        return meta.yardCoords[tokenIdx];
-      }
+      if (step === -1) return meta.yardCoords[tokenIdx];
       if (step >= 0 && step <= 50) {
         const globalIdx = getGlobalTrackIndex(playerId, step);
         return MAIN_TRACK[globalIdx];
       }
-      // Home stretch (51..55) or finished center (56)
       const stretchIdx = Math.min(step - 51, 5);
-      // Slight fan-out inside the center home triangle when finished
       if (step === 56) {
         const [baseR, baseC] = meta.homeStretch[5];
         const offset = (tokenIdx - 1.5) * 0.34;
-        if (playerId === 0 || playerId === 2) {
-          return [baseR + offset, baseC];
-        } else {
-          return [baseR, baseC + offset];
-        }
+        return (playerId === 0 || playerId === 2) ? [baseR + offset, baseC] : [baseR, baseC + offset];
       }
       return meta.homeStretch[stretchIdx];
     }
@@ -946,7 +1037,6 @@
       const layer = document.getElementById('tokensLayer');
       const activePlayer = state.players[state.currentPlayerIdx];
 
-      // Group tokens that share the exact same board tile to apply clean stacking offsets
       const tileOccupants = {};
       state.players.forEach(player => {
         if (player.type === 'off') return;
@@ -958,7 +1048,6 @@
         });
       });
 
-      // Ensure DOM elements exist for active players' tokens
       const activeTokenIds = new Set();
 
       Object.values(tileOccupants).forEach(group => {
@@ -978,7 +1067,6 @@
             layer.appendChild(el);
           }
 
-          // Calculate stacking offset and scale when multiple tokens share a tile
           let offsetR = 0;
           let offsetC = 0;
           let sizePct = 5.4;
@@ -999,7 +1087,6 @@
           el.style.width = `${sizePct}%`;
           el.style.height = `${sizePct}%`;
 
-          // Highlight if movable by current local-controlled player
           const isMovable =
             state.phase === 'SELECT_TOKEN' &&
             activePlayer &&
@@ -1015,11 +1102,8 @@
         });
       });
 
-      // Remove tokens of disabled ("off") players
       Array.from(layer.children).forEach(child => {
-        if (!activeTokenIds.has(child.id)) {
-          child.remove();
-        }
+        if (!activeTokenIds.has(child.id)) child.remove();
       });
     }
 
@@ -1029,7 +1113,7 @@
     function getValidMovesForPlayer(player, diceVal) {
       const valid = [];
       player.tokens.forEach((step, idx) => {
-        if (step === 56) return; // Already home
+        if (step === 56) return;
         if (step === -1) {
           if (diceVal === 6) valid.push(idx);
         } else if (step + diceVal <= 56) {
@@ -1042,7 +1126,6 @@
     function rollDice() {
       if (state.phase !== 'WAITING_ROLL') return;
 
-      // If we are a joined client, send action request to Host instead of rolling locally
       if (net.mode === 'client') {
         const currentPlayer = state.players[state.currentPlayerIdx];
         if (!currentPlayer || currentPlayer.id !== net.myPlayerId) return;
@@ -1053,7 +1136,6 @@
       }
 
       const currentPlayer = state.players[state.currentPlayerIdx];
-
       state.phase = 'ROLLING';
       sfx.diceRoll();
 
@@ -1061,10 +1143,8 @@
       cube.classList.add('rolling');
       updateHUDStatus('Rolling...', '...');
 
-      // Generate fair random 1..6 on authoritative Host / Local engine
       const rolled = Math.floor(Math.random() * 6) + 1;
 
-      // Broadcast dice animation trigger to all connected peers
       if (net.mode === 'host') {
         broadcastToClients({ type: 'dice_rolled', playerId: currentPlayer.id, value: rolled });
       }
@@ -1081,18 +1161,16 @@
         }
         updateSixesUI();
 
-        // Rule: Three consecutive 6s forfeit the turn
         if (state.consecutiveSixes >= 3) {
           sfx.forfeit();
           state.consecutiveSixes = 0;
           updateSixesUI();
-          updateHUDStatus(`Rolled three 6s in a row! Turn forfeited.`, 'Forfeited');
+          updateHUDStatus('Rolled three 6s in a row! Turn forfeited.', 'Forfeited');
           broadcastGameState();
           setTimeout(() => advanceToNextPlayer(), 1350);
           return;
         }
 
-        // Check valid moves
         const validMoves = getValidMovesForPlayer(currentPlayer, rolled);
         state.validMoves = validMoves;
 
@@ -1110,7 +1188,6 @@
           return;
         }
 
-        // If AI player, automatically pick best move
         if (currentPlayer.type === 'ai') {
           state.phase = 'ANIMATING';
           updateHUDStatus(`Bot rolled ${rolled}...`, `Rolled ${rolled}`);
@@ -1122,7 +1199,6 @@
           return;
         }
 
-        // Human or Remote player: check if only 1 distinct choice exists
         const allInYard = validMoves.every(tIdx => currentPlayer.tokens[tIdx] === -1);
         if (validMoves.length === 1 || allInYard) {
           state.phase = 'ANIMATING';
@@ -1171,14 +1247,12 @@
       let reachedHome = false;
 
       if (startStep === -1) {
-        // Deploy from yard to step 0
         player.tokens[tokenIdx] = 0;
         sfx.deploy();
         renderTokens();
         broadcastGameState();
         await sleep(240);
       } else {
-        // Step-by-step animated hop
         for (let s = 1; s <= diceVal; s++) {
           player.tokens[tokenIdx] = startStep + s;
           sfx.step();
@@ -1190,15 +1264,12 @@
 
       const finalStep = player.tokens[tokenIdx];
 
-      // Check if token reached Center Home Triangle
       if (finalStep === 56) {
         reachedHome = true;
         sfx.home();
       } else if (finalStep >= 0 && finalStep <= 50) {
-        // Check for capture on non-safe track square
         const globalIdx = getGlobalTrackIndex(player.id, finalStep);
         if (!SAFE_TRACK_INDICES.has(globalIdx)) {
-          // Find opponent tokens at this globalIdx
           const opponentsHere = [];
           state.players.forEach(other => {
             if (other.id === player.id || other.type === 'off') return;
@@ -1211,7 +1282,6 @@
             });
           });
 
-          // Capture if opponent token(s) occupy the square
           if (opponentsHere.length > 0) {
             capturedOpponent = true;
             sfx.capture();
@@ -1228,7 +1298,6 @@
 
       updateScoreboard();
 
-      // Check if this player finished all 4 tokens
       if (player.tokens.every(s => s === 56) && player.finishedRank === null) {
         state.rankings.push(player.id);
         player.finishedRank = state.rankings.length;
@@ -1247,7 +1316,6 @@
         }
       }
 
-      // Determine Bonus Roll (rolled 6, captured opponent, or brought token home)
       const earnedBonusRoll = (diceVal === 6 || capturedOpponent || reachedHome) && player.finishedRank === null;
 
       if (earnedBonusRoll) {
@@ -1312,26 +1380,13 @@
         const curStep = player.tokens[tIdx];
         const nextStep = curStep === -1 ? 0 : curStep + diceVal;
 
-        // 1. Entering final center home triangle
-        if (nextStep === 56) {
-          score += 120;
-        }
+        if (nextStep === 56) score += 120;
+        if (curStep === -1 && nextStep === 0) score += 75;
+        if (curStep <= 50 && nextStep > 50 && nextStep < 56) score += 65;
 
-        // 2. Deploying from base on a 6
-        if (curStep === -1 && nextStep === 0) {
-          score += 75;
-        }
-
-        // 3. Entering safe colored home stretch
-        if (curStep <= 50 && nextStep > 50 && nextStep < 56) {
-          score += 65;
-        }
-
-        // 4. Evaluating landing spot on main track
         if (nextStep >= 0 && nextStep <= 50) {
           const destGlobal = getGlobalTrackIndex(player.id, nextStep);
 
-          // Check if it captures an opponent
           if (!SAFE_TRACK_INDICES.has(destGlobal)) {
             let canCapture = false;
             state.players.forEach(other => {
@@ -1345,21 +1400,14 @@
             if (canCapture) score += 140;
           }
 
-          // Landing on a safe zone star/start
-          if (SAFE_TRACK_INDICES.has(destGlobal)) {
-            score += 45;
-          }
+          if (SAFE_TRACK_INDICES.has(destGlobal)) score += 45;
 
-          // Leaving a safe zone carries slight risk
           if (curStep >= 0 && curStep <= 50) {
             const curGlobal = getGlobalTrackIndex(player.id, curStep);
-            if (SAFE_TRACK_INDICES.has(curGlobal)) {
-              score -= 15;
-            }
+            if (SAFE_TRACK_INDICES.has(curGlobal)) score -= 15;
           }
         }
 
-        // 5. Prefer advancing tokens closer to home
         score += nextStep * 0.6;
 
         if (score > bestScore) {
@@ -1396,7 +1444,6 @@
     function applyTabletopOrientation() {
       const hud = document.getElementById('hudPanel');
       const player = state.players[state.currentPlayerIdx];
-      // Rotate HUD 180 degrees when Tabletop Flip is active and it's a top-edge player's turn (Red = 0, Green = 1)
       const shouldFlip =
         state.tabletopFlipEnabled &&
         net.mode === 'local' &&
@@ -1447,7 +1494,6 @@
           isCurrent ? 'bg-slate-700/80 border-slate-500' : 'bg-slate-900/60 border-slate-800'
         }`;
 
-        // Build 4 mini pips showing home status
         let pipsHTML = '';
         for (let i = 0; i < 4; i++) {
           const filled = i < homeCount;
@@ -1488,7 +1534,6 @@
       const podium = document.getElementById('podiumList');
       podium.innerHTML = '';
 
-      // Show ranked players first, then remaining active players
       const ordered = [
         ...state.rankings.map(id => state.players[id]),
         ...state.players.filter(p => p.type !== 'off' && !state.rankings.includes(p.id))
@@ -1525,8 +1570,6 @@
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // ============================================================================
-    // 9. SETUP & EVENT LISTENERS
     // ============================================================================
     // 9. SERVERLESS MULTIPLAYER ENGINE (PeerJS + Direct Hotspot WebRTC)
     // ============================================================================
@@ -1601,7 +1644,6 @@
       });
     }
 
-    // Host: Initialize PeerJS signaling room
     function initHostRoom() {
       cleanupNetworking();
       net.mode = 'host';
@@ -1631,9 +1673,7 @@
         });
 
         peer.on('connection', conn => {
-          conn.on('open', () => {
-            assignClientSeat({ conn, type: 'peerjs' });
-          });
+          conn.on('open', () => assignClientSeat({ conn, type: 'peerjs' }));
           conn.on('data', raw => handleHostIncomingData(raw));
           conn.on('close', () => handleClientDisconnect(conn));
         });
@@ -1647,7 +1687,6 @@
       }
     }
 
-    // Host: Assign next open 'remote' slot (Green=1, Yellow=2, Blue=3) to incoming friend
     function assignClientSeat(connWrapper) {
       const selects = document.querySelectorAll('.slot-select');
       const takenIds = new Set(net.connections.map(c => c.playerId));
@@ -1660,7 +1699,6 @@
         }
       }
 
-      // If no slot was explicitly set to 'remote', auto-convert an AI or Off slot
       if (assignedId === null) {
         for (let id = 1; id <= 3; id++) {
           if (!takenIds.has(id)) {
@@ -1709,7 +1747,6 @@
           statusSpan.textContent = 'Waiting for friend...';
           statusSpan.className = 'text-[10px] text-slate-400';
         }
-        // If mid-game, convert disconnected friend to AI Bot so match can continue smoothly
         if (state.phase !== 'SETUP' && state.players[left.playerId]) {
           state.players[left.playerId].type = 'ai';
           updateHUDStatus(`${PLAYERS_META[left.playerId].name} disconnected — AI Bot took over.`, 'Bot Sub');
@@ -1721,7 +1758,6 @@
       }
     }
 
-    // Host: Process remote player actions
     function handleHostIncomingData(raw) {
       let msg;
       try { msg = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
@@ -1744,7 +1780,6 @@
       }
     }
 
-    // Client: Connect to Host via PeerJS Room Code
     function joinPeerRoom(code) {
       cleanupNetworking();
       net.mode = 'client';
@@ -1785,7 +1820,6 @@
       });
     }
 
-    // Client: Receive state updates & animations from Host
     function handleClientIncomingData(raw) {
       let msg;
       try { msg = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
@@ -1821,7 +1855,6 @@
         state.validMoves = s.validMoves;
         state.rankings = s.rankings;
 
-        // Hide setup modal once Host starts the game
         document.getElementById('setupModal').classList.add('hidden');
         document.getElementById('modeSubtitle').textContent = 'Multiplayer Match';
 
@@ -1848,7 +1881,6 @@
       }
     }
 
-    // Zero-Internet Direct WebRTC Offer/Answer (Works on offline Personal Hotspot with 0 internet)
     async function createManualDirectOffer() {
       const pc = new RTCPeerConnection({ iceServers: [] });
       net.manualPC = pc;
@@ -1862,7 +1894,6 @@
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-      // Wait briefly for local LAN/Hotspot ICE candidates to gather
       await new Promise(resolve => {
         if (pc.iceGatheringState === 'complete') return resolve();
         pc.onicegatheringstatechange = () => {
@@ -1915,7 +1946,7 @@
 
     // ============================================================================
     // 10. SETUP & EVENT LISTENERS
-    // Switch Setup Tabs (Local, Host, Join)
+    // ============================================================================
     function switchSetupTab(tabMode) {
       document.querySelectorAll('.mode-tab-btn').forEach(btn => {
         const active = btn.dataset.mode === tabMode;
@@ -1940,7 +1971,6 @@
         if (tabMode === 'host') {
           hostLobby.classList.remove('hidden');
           remoteOpts.forEach(opt => opt.classList.remove('hidden'));
-          // Lock Red (0) as Host Human and default active slots to Remote Friend
           selects[0].value = 'human';
           selects[0].disabled = true;
           document.getElementById('slotStatus0').textContent = 'Host (You)';
@@ -1979,7 +2009,89 @@
       });
 
       if (count === 2) {
-    // Helper: iPadOS-friendly Clipboard Copy & Paste
+        selects[0].value = 'human';
+        selects[1].value = 'off';
+        selects[2].value = defaultOtherRole;
+        selects[3].value = 'off';
+      } else if (count === 3) {
+        selects[0].value = 'human';
+        selects[1].value = defaultOtherRole;
+        selects[2].value = defaultOtherRole;
+        selects[3].value = 'off';
+      } else {
+        selects[0].value = 'human';
+        selects[1].value = defaultOtherRole;
+        selects[2].value = defaultOtherRole;
+        selects[3].value = defaultOtherRole;
+      }
+    }
+
+    function startNewMatch() {
+      if (state.aiTimer) clearTimeout(state.aiTimer);
+
+      const selects = document.querySelectorAll('.slot-select');
+      const connectedIds = new Set(net.connections.map(c => c.playerId));
+      const configuredPlayers = [];
+
+      selects.forEach((sel, idx) => {
+        let role = sel.value;
+        // Convert unjoined remote seats into AI Bots automatically so match can begin
+        if (role === 'remote' && !connectedIds.has(idx)) {
+          role = 'ai';
+        }
+        configuredPlayers.push({
+          id: idx,
+          name: PLAYERS_META[idx].name,
+          colorClass: PLAYERS_META[idx].colorClass,
+          type: role,
+          tokens: [-1, -1, -1, -1],
+          finishedRank: null
+        });
+      });
+
+      const activeCount = configuredPlayers.filter(p => p.type !== 'off').length;
+      const errEl = document.getElementById('setupError');
+
+      if (activeCount < 2) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      state.players = configuredPlayers;
+      state.rankings = [];
+      state.consecutiveSixes = 0;
+      state.validMoves = [];
+      state.diceValue = 1;
+
+      const firstActive = state.players.findIndex(p => p.type !== 'off');
+      state.currentPlayerIdx = firstActive !== -1 ? firstActive : 0;
+
+      const humanCount = configuredPlayers.filter(p => p.type === 'human').length;
+      const aiCount = configuredPlayers.filter(p => p.type === 'ai').length;
+      const remoteCount = configuredPlayers.filter(p => p.type === 'remote').length;
+
+      let sub = 'Offline Pass & Play';
+      if (remoteCount > 0) {
+        sub = `Multiplayer (${remoteCount + 1} Devices${aiCount > 0 ? ` + ${aiCount} AI` : ''})`;
+      } else if (humanCount === 1 && aiCount > 0) {
+        sub = `Solo vs ${aiCount} AI Bot${aiCount > 1 ? 's' : ''}`;
+      } else if (humanCount > 1 && aiCount > 0) {
+        sub = `${humanCount} Humans + ${aiCount} AI`;
+      } else if (humanCount === 0) {
+        sub = 'AI Bot Exhibition';
+      }
+      document.getElementById('modeSubtitle').textContent = sub;
+
+      document.getElementById('diceCube').style.transform = DICE_ROTATIONS[1];
+      document.getElementById('setupModal').classList.add('hidden');
+      document.getElementById('winModal').classList.add('hidden');
+
+      updateScoreboard();
+      updateSixesUI();
+      prepareTurn();
+    }
+
     async function copyTextReliable(text, buttonEl, defaultLabel) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2017,9 +2129,7 @@
             return;
           }
         }
-      } catch (e) {
-        // Safari may require user tap inside textarea if clipboard permission is blocked
-      }
+      } catch (e) {}
       textareaEl.focus();
       textareaEl.select();
       if (buttonEl) {
@@ -2165,7 +2275,6 @@
       document.getElementById('rulesModal').classList.add('hidden');
     });
 
-    // Keyboard shortcut: Spacebar to roll dice for local-controlled player
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && state.phase === 'WAITING_ROLL') {
         const currentPlayer = state.players[state.currentPlayerIdx];
@@ -2176,7 +2285,6 @@
       }
     });
 
-    // Initialize Board on Load
     window.addEventListener('DOMContentLoaded', () => {
       buildBoardDOM();
       applyPreset(4);
