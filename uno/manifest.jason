@@ -1,0 +1,10 @@
+{
+  "name": "Offline Pass & Play UNO",
+  "short_name": "UNO Offline",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "portrait"
+}
